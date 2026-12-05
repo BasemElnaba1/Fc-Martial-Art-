@@ -1,0 +1,102 @@
+@model FCStore.Web.Areas.Admin.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="grid grid-cols-2 lg:grid-cols-6 gap-4">
+    <div class="fc-card p-5 space-y-1">
+        <p class="text-[10px] uppercase tracking-editorial text-fc-muted">Gross Revenue</p>
+        <p class="text-xl font-bold">@Model.TotalRevenue.ToString("N0") EGP</p>
+    </div>
+    <div class="fc-card p-5 space-y-1">
+        <p class="text-[10px] uppercase tracking-editorial text-fc-muted">Orders</p>
+        <p class="text-xl font-bold">@Model.TotalOrders</p>
+    </div>
+    <div class="fc-card p-5 space-y-1">
+        <p class="text-[10px] uppercase tracking-editorial text-amber-400">Pending Proofs</p>
+        <p class="text-xl font-bold">@Model.PendingManualPayments</p>
+    </div>
+    <div class="fc-card p-5 space-y-1">
+        <p class="text-[10px] uppercase tracking-editorial text-fc-muted">Low Stock SKUs</p>
+        <p class="text-xl font-bold">@Model.LowStockVariantsCount</p>
+    </div>
+    <div class="fc-card p-5 space-y-1">
+        <p class="text-[10px] uppercase tracking-editorial text-emerald-400">Carts Recovered</p>
+        <p class="text-xl font-bold">@Model.AbandonedCartsRecovered</p>
+    </div>
+    <div class="fc-card p-5 space-y-1">
+        <p class="text-[10px] uppercase tracking-editorial text-fc-muted">Open Inquiries</p>
+        <p class="text-xl font-bold">@Model.OpenInquiriesCount</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+    <div class="xl:col-span-2 fc-card overflow-hidden">
+        <div class="px-5 py-4 border-b border-fc-border flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-editorial">Recent Orders</h2>
+            <a asp-controller="Orders" asp-action="Index" class="text-[11px] uppercase tracking-wider text-fc-muted hover:text-fc-text">View All &rarr;</a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead>
+                    <tr class="border-b border-fc-border text-fc-muted uppercase">
+                        <th class="p-3.5">Order #</th>
+                        <th class="p-3.5">Customer</th>
+                        <th class="p-3.5">Method</th>
+                        <th class="p-3.5">Payment</th>
+                        <th class="p-3.5">Status</th>
+                        <th class="p-3.5 text-right">Total</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-fc-border">
+                    @if (!Model.RecentOrders.Any())
+                    {
+                        <tr><td colspan="6" class="p-6 text-center text-fc-muted">No orders placed yet.</td></tr>
+                    }
+                    else
+                    {
+                        foreach (var o in Model.RecentOrders)
+                        {
+                            <tr class="hover:bg-fc-bg/60">
+                                <td class="p-3.5 font-bold">
+                                    <a asp-controller="Orders" asp-action="Details" asp-route-id="@o.Id" class="underline">@o.OrderNumber</a>
+                                </td>
+                                <td class="p-3.5">@o.CustomerFullName</td>
+                                <td class="p-3.5">@o.PaymentMethod</td>
+                                <td class="p-3.5">@o.PaymentStatus</td>
+                                <td class="p-3.5">@o.Status</td>
+                                <td class="p-3.5 text-right font-semibold">@o.TotalAmount.ToString("N0") EGP</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="fc-card overflow-hidden">
+        <div class="px-5 py-4 border-b border-fc-border flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-editorial">Low Stock Alerts (&le; 5)</h2>
+            <a asp-controller="Products" asp-action="Index" class="text-[11px] uppercase tracking-wider text-fc-muted hover:text-fc-text">Catalog &rarr;</a>
+        </div>
+        <div class="divide-y divide-fc-border text-xs">
+            @if (!Model.LowStockVariants.Any())
+            {
+                <p class="p-6 text-fc-muted">All variants are well stocked.</p>
+            }
+            else
+            {
+                foreach (var v in Model.LowStockVariants)
+                {
+                    <div class="p-3.5 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="font-semibold truncate">@v.Product.Name</p>
+                            <p class="text-[11px] text-fc-muted">@v.Sku &bull; @v.Size / @v.Color</p>
+                        </div>
+                        <span class="px-2 py-1 border border-red-500/40 text-red-400 font-bold shrink-0">@v.StockQuantity left</span>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,46 @@
+@model IReadOnlyList<Governorate>
+@{
+    ViewData["Title"] = "Egyptian Governorates";
+}
+
+<div class="fc-card overflow-x-auto">
+    <table class="w-full text-left text-xs">
+        <thead>
+            <tr class="border-b border-fc-border text-fc-muted uppercase">
+                <th class="p-4">Governorate</th>
+                <th class="p-4">Arabic</th>
+                <th class="p-4">Bosta Code</th>
+                <th class="p-4">Fee (EGP)</th>
+                <th class="p-4">Delivery Time</th>
+                <th class="p-4">Active</th>
+                <th class="p-4 text-right">Save</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-fc-border">
+            @foreach (var g in Model)
+            {
+                <tr>
+                    <td class="p-4 font-bold">@g.NameEn</td>
+                    <td class="p-4 text-fc-muted">@g.NameAr</td>
+                    <td colspan="3" class="p-4">
+                        <form asp-action="UpdateFee" method="post" id="gov-@g.Id" class="grid grid-cols-3 gap-2">
+                            <input type="hidden" name="id" value="@g.Id" />
+                            <input type="text" name="bostaCityCode" value="@g.BostaCityCode" class="fc-input py-1.5 px-2 text-xs" />
+                            <input type="number" step="0.01" name="shippingFee" value="@g.ShippingFee" class="fc-input py-1.5 px-2 text-xs" />
+                            <input type="text" name="estimatedDeliveryTime" value="@g.EstimatedDeliveryTime" class="fc-input py-1.5 px-2 text-xs" />
+                        </form>
+                    </td>
+                    <td class="p-4">
+                        <form asp-action="ToggleActive" method="post">
+                            <input type="hidden" name="id" value="@g.Id" />
+                            <button type="submit" class="underline">@(g.IsActive ? "Active" : "Disabled")</button>
+                        </form>
+                    </td>
+                    <td class="p-4 text-right">
+                        <button type="submit" form="gov-@g.Id" class="fc-btn-outline py-1.5 px-3">Save</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

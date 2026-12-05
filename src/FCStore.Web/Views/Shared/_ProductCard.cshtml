@@ -1,0 +1,77 @@
+@using FCStore.Domain.Enums
+@model FCStore.Domain.Entities.Product
+@{
+    var primaryImage = Model.Media.FirstOrDefault(m => m.IsPrimary)?.Url
+        ?? Model.Media.OrderBy(m => m.DisplayOrder).FirstOrDefault()?.Url
+        ?? "/images/products/hoodie-obsidian-front.svg";
+    var hoverImage = Model.Media.FirstOrDefault(m => m.IsHoverImage)?.Url;
+    var activeVariants = Model.Variants.Where(v => v.IsActive).ToList();
+    var totalStock = activeVariants.Sum(v => v.StockQuantity);
+    var isSoldOut = totalStock <= 0 || Model.Badge == ProductBadge.SoldOut;
+    string? badgeText = isSoldOut ? "SOLD OUT" : Model.Badge switch
+    {
+        ProductBadge.NewDrop => "NEW DROP",
+        ProductBadge.Limited => "LIMITED",
+        ProductBadge.Restocked => "RESTOCKED",
+        ProductBadge.BestSeller => "BEST SELLER",
+        _ => null
+    };
+}
+
+<article class="group fc-card flex flex-col overflow-hidden">
+    <div class="relative aspect-[3/4] bg-black overflow-hidden">
+        <a asp-controller="Shop" asp-action="Product" asp-route-slug="@Model.Slug" class="block w-full h-full">
+            <img src="@primaryImage" alt="@Model.Name"
+                 class="w-full h-full object-cover transition-all duration-500 @(hoverImage != null ? "group-hover:opacity-0" : "group-hover:scale-105")" />
+            @if (!string.IsNullOrWhiteSpace(hoverImage))
+            {
+                <img src="@hoverImage" alt="@Model.Name alternate view"
+                     class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+            }
+        </a>
+
+        @if (!string.IsNullOrWhiteSpace(badgeText))
+        {
+            <span class="absolute top-3 left-3 px-2.5 py-1 text-[10px] font-bold uppercase tracking-editorial @(isSoldOut ? "bg-zinc-900 text-fc-muted border border-fc-border" : "bg-fc-text text-fc-bg")">
+                @badgeText
+            </span>
+        }
+
+        @if (activeVariants.Any() && !isSoldOut)
+        {
+            <div class="absolute inset-x-0 bottom-0 p-3 bg-black/90 backdrop-blur-sm border-t border-fc-border translate-y-full group-hover:translate-y-0 focus-within:translate-y-0 transition-transform duration-200">
+                <p class="text-[10px] uppercase tracking-editorial text-fc-muted mb-2">Quick Add</p>
+                <div class="flex flex-wrap gap-1.5">
+                    @foreach (var v in activeVariants.Take(5))
+                    {
+                        var outOfStock = v.StockQuantity <= 0;
+                        <button type="button"
+                                data-quick-add-variant="@v.Id"
+                                @(outOfStock ? "disabled" : "")
+                                title="@v.Size / @v.Color"
+                                class="px-2.5 py-1.5 text-[11px] font-semibold uppercase border border-fc-border @(outOfStock ? "text-fc-muted/40 line-through cursor-not-allowed" : "text-fc-text hover:bg-fc-text hover:text-fc-bg transition-colors")">
+                            @v.Size
+                        </button>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="p-4 flex-1 flex flex-col justify-between gap-2">
+        <div>
+            <p class="text-[10px] uppercase tracking-editorial text-fc-muted">@Model.Category?.Name</p>
+            <a asp-controller="Shop" asp-action="Product" asp-route-slug="@Model.Slug"
+               class="mt-1 block text-xs sm:text-sm font-bold uppercase tracking-wider text-fc-text hover:text-fc-muted transition-colors">
+                @Model.Name
+            </a>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-semibold">
+            <span>@Model.BasePrice.ToString("N0") EGP</span>
+            @if (Model.CompareAtPrice.HasValue && Model.CompareAtPrice.Value > Model.BasePrice)
+            {
+                <span class="text-fc-muted line-through">@Model.CompareAtPrice.Value.ToString("N0") EGP</span>
+            }
+        </div>
+    </div>
+</article>

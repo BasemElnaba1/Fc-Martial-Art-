@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
+  <rect width="600" height="800" fill="#111111"/>
+  <rect x="24" y="24" width="552" height="752" stroke="#262626" stroke-width="1.5"/>
+  <path d="M195 160 L405 160 L435 640 L330 640 L300 350 L270 640 L165 640 Z" fill="#070707" stroke="#3F3F46" stroke-width="2"/>
+  <rect x="172" y="355" width="46" height="95" fill="#0E0E0E" stroke="#52525B" stroke-width="1.5"/>
+  <rect x="382" y="355" width="46" height="95" fill="#0E0E0E" stroke="#52525B" stroke-width="1.5"/>
+  <line x1="195" y1="195" x2="405" y2="195" stroke="#262626" stroke-width="2"/>
+  <text x="300" y="725" text-anchor="middle" fill="#A1A1AA" font-family="monospace" font-size="13" letter-spacing="4">PARACHUTE CARGO PANT — FRONT</text>
+</svg>

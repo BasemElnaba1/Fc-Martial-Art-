@@ -1,0 +1,74 @@
+@model FCStore.Web.ViewModels.BundlesViewModel
+@{
+    ViewData["Title"] = "Curated Bundles";
+}
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+    <div class="border-b border-fc-border pb-6 mb-10">
+        <p class="text-[11px] uppercase tracking-editorial text-fc-muted">Uniform Sets</p>
+        <h1 class="text-3xl md:text-5xl font-bold uppercase tracking-tight mt-1">Product Bundles</h1>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        @foreach (var bundle in Model.Bundles)
+        {
+            <article class="fc-card overflow-hidden flex flex-col">
+                <div class="aspect-[16/10] bg-black border-b border-fc-border">
+                    <img src="@(bundle.ImageUrl ?? "/images/products/bundle-uniform.svg")" alt="@bundle.Name"
+                         class="w-full h-full object-cover" />
+                </div>
+                <div class="p-6 space-y-5 flex-1 flex flex-col justify-between" data-bundle-card="@bundle.Id">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-4">
+                            <h2 class="text-xl font-bold uppercase tracking-tight">@bundle.Name</h2>
+                            <div class="text-right">
+                                <span class="text-lg font-bold">@bundle.BundlePrice.ToString("N0") EGP</span>
+                                @if (bundle.CompareAtPrice.HasValue)
+                                {
+                                    <span class="block text-xs text-fc-muted line-through">@bundle.CompareAtPrice.Value.ToString("N0") EGP</span>
+                                }
+                            </div>
+                        </div>
+                        <p class="text-xs text-fc-muted leading-relaxed">@bundle.Description</p>
+                    </div>
+
+                    <div class="space-y-3 border-t border-fc-border pt-4">
+                        <p class="text-[10px] font-bold uppercase tracking-editorial text-fc-muted">Choose Size For Each Piece</p>
+                        @foreach (var item in bundle.Items)
+                        {
+                            <div class="flex items-center justify-between gap-4 text-xs">
+                                <span class="font-semibold uppercase">@item.Quantity&times; @item.Product.Name</span>
+                                <select data-bundle-product="@item.ProductId" class="fc-input w-44 py-2 text-xs">
+                                    @foreach (var v in item.Product.Variants.Where(x => x.IsActive && x.StockQuantity > 0))
+                                    {
+                                        <option value="@v.Id">@v.Size — @v.Color</option>
+                                    }
+                                </select>
+                            </div>
+                        }
+                    </div>
+
+                    <button type="button" data-add-bundle="@bundle.Id" class="fc-btn-primary w-full">
+                        Add Bundle To Bag
+                    </button>
+                </div>
+            </article>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('[data-add-bundle]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const bundleId = Number(btn.dataset.addBundle);
+                const card = btn.closest('[data-bundle-card]');
+                const selectedVariants = {};
+                card.querySelectorAll('[data-bundle-product]').forEach(sel => {
+                    selectedVariants[sel.dataset.bundleProduct] = Number(sel.value);
+                });
+                await window.FCStore.addBundle(bundleId, selectedVariants, 1);
+            });
+        });
+    </script>
+}

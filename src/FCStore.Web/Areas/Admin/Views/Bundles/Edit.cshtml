@@ -1,0 +1,61 @@
+@model FCStore.Web.Areas.Admin.ViewModels.BundleFormViewModel
+@{
+    ViewData["Title"] = Model.Id == 0 ? "New Bundle" : $"Edit {Model.Name}";
+}
+
+<a asp-action="Index" class="text-xs uppercase tracking-editorial text-fc-muted hover:text-fc-text">&larr; Back to Bundles</a>
+
+<form asp-action="Save" method="post" enctype="multipart/form-data" class="fc-card p-6 space-y-5 max-w-3xl">
+    <input type="hidden" asp-for="Id" />
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+            <label asp-for="Name" class="block text-[11px] uppercase text-fc-muted mb-1">Name *</label>
+            <input asp-for="Name" class="fc-input" />
+        </div>
+        <div>
+            <label asp-for="Slug" class="block text-[11px] uppercase text-fc-muted mb-1">Slug</label>
+            <input asp-for="Slug" class="fc-input" />
+        </div>
+        <div>
+            <label asp-for="BundlePrice" class="block text-[11px] uppercase text-fc-muted mb-1">Bundle Price (EGP) *</label>
+            <input asp-for="BundlePrice" type="number" step="0.01" class="fc-input" />
+        </div>
+        <div>
+            <label asp-for="CompareAtPrice" class="block text-[11px] uppercase text-fc-muted mb-1">Compare-At Price</label>
+            <input asp-for="CompareAtPrice" type="number" step="0.01" class="fc-input" />
+        </div>
+    </div>
+
+    <div>
+        <label asp-for="Description" class="block text-[11px] uppercase text-fc-muted mb-1">Description</label>
+        <textarea asp-for="Description" rows="3" class="fc-input"></textarea>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+            <label asp-for="ImageUrl" class="block text-[11px] uppercase text-fc-muted mb-1">Image URL</label>
+            <input asp-for="ImageUrl" class="fc-input" />
+        </div>
+        <div>
+            <label asp-for="ImageFile" class="block text-[11px] uppercase text-fc-muted mb-1">Or Upload Image</label>
+            <input asp-for="ImageFile" type="file" class="fc-input text-xs" />
+        </div>
+    </div>
+
+    <div class="space-y-2">
+        <p class="text-[11px] uppercase text-fc-muted">Select Included Products</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto border border-fc-border p-3">
+            @foreach (var p in Model.AllProducts)
+            {
+                <label class="flex items-center gap-2 text-xs">
+                    <input type="checkbox" name="SelectedProductIds" value="@p.Id"
+                           checked="@Model.SelectedProductIds.Contains(p.Id)" />
+                    <span>@p.Name (@p.BasePrice.ToString("N0") EGP)</span>
+                </label>
+            }
+        </div>
+    </div>
+
+    <label class="flex items-center gap-2 text-xs"><input asp-for="IsActive" type="checkbox" /> Active</label>
+    <button type="submit" class="fc-btn-primary">Save Bundle</button>
+</form>

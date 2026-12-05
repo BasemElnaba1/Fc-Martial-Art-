@@ -1,0 +1,49 @@
+@using FCStore.Domain.Entities
+@model IReadOnlyList<Governorate>
+@{
+    ViewData["Title"] = "Shipping & Return Policies";
+    var settings = ViewBag.Settings as StoreSetting ?? new StoreSetting();
+}
+
+<section class="max-w-5xl mx-auto px-4 sm:px-6 py-14 md:py-20 space-y-12">
+    <div class="border-b border-fc-border pb-6 space-y-2">
+        <p class="text-[11px] uppercase tracking-editorial text-fc-muted">Logistics &amp; Exchanges</p>
+        <h1 class="text-4xl font-bold uppercase tracking-tight">Shipping &amp; Return Policies</h1>
+        <p class="text-xs text-fc-muted uppercase tracking-wider pt-2">
+            Free nationwide shipping automatically unlocks on orders over @settings.FreeShippingThreshold.ToString("N0") EGP.
+        </p>
+    </div>
+
+    <div class="space-y-4">
+        <h2 class="text-lg font-bold uppercase tracking-editorial">Egyptian Governorates Shipping Rates</h2>
+        <div class="fc-card overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                    <tr class="border-b border-fc-border text-fc-muted uppercase tracking-editorial">
+                        <th class="p-4">Governorate</th>
+                        <th class="p-4">Arabic</th>
+                        <th class="p-4">Delivery Window</th>
+                        <th class="p-4 text-right">Shipping Fee</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-fc-border">
+                    @foreach (var g in Model)
+                    {
+                        <tr>
+                            <td class="p-4 font-semibold">@g.NameEn</td>
+                            <td class="p-4 text-fc-muted">@g.NameAr</td>
+                            <td class="p-4 text-fc-muted">@g.EstimatedDeliveryTime</td>
+                            <td class="p-4 text-right font-semibold">@g.ShippingFee.ToString("N0") EGP</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="fc-card p-6 space-y-4 text-xs text-fc-muted leading-relaxed">
+        <h2 class="text-sm font-bold uppercase tracking-editorial text-fc-text">14-Day Return &amp; Size Exchange Policy</h2>
+        <p>Items must be unworn, unwashed, and returned with original tags and packaging within 14 days of delivery.</p>
+        <p>For manufacturing defects or wrong items sent, FC covers 100% of return courier fees. For size exchanges, standard governorate courier fees apply.</p>
+    </div>
+</section>

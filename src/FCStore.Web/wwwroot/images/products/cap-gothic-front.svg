@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
+  <rect width="600" height="800" fill="#111111"/>
+  <rect x="24" y="24" width="552" height="752" stroke="#262626" stroke-width="1.5"/>
+  <path d="M160 410 C160 280 440 280 440 410 L485 455 C390 485 210 485 130 445 Z" fill="#060606" stroke="#52525B" stroke-width="2"/>
+  <text x="300" y="375" text-anchor="middle" fill="#FFFFFF" font-family="Georgia, serif" font-size="44" font-weight="700" letter-spacing="6">FC</text>
+  <text x="300" y="725" text-anchor="middle" fill="#A1A1AA" font-family="monospace" font-size="13" letter-spacing="4">GOTHIC TWILL CAP — FRONT</text>
+</svg>

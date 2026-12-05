@@ -1,0 +1,165 @@
+@model FCStore.Web.Areas.Admin.ViewModels.ProductFormViewModel
+@{
+    ViewData["Title"] = Model.Id == 0 ? "New Product" : $"Edit {Model.Name}";
+}
+
+<a asp-action="Index" class="text-xs uppercase tracking-editorial text-fc-muted hover:text-fc-text">&larr; Back to Products</a>
+
+<form asp-action="Save" method="post" enctype="multipart/form-data" class="fc-card p-6 space-y-5">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-xs text-red-400"></div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+            <label asp-for="Name" class="block text-[11px] uppercase text-fc-muted mb-1">Product Name *</label>
+            <input asp-for="Name" class="fc-input" />
+        </div>
+        <div>
+            <label asp-for="Slug" class="block text-[11px] uppercase text-fc-muted mb-1">Slug (Auto if empty)</label>
+            <input asp-for="Slug" class="fc-input" />
+        </div>
+        <div>
+            <label asp-for="CategoryId" class="block text-[11px] uppercase text-fc-muted mb-1">Category *</label>
+            <select asp-for="CategoryId" class="fc-input">
+                @foreach (var c in Model.Categories)
+                {
+                    <option value="@c.Id">@c.Name</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div>
+            <label asp-for="BasePrice" class="block text-[11px] uppercase text-fc-muted mb-1">Price (EGP) *</label>
+            <input asp-for="BasePrice" type="number" step="0.01" class="fc-input" />
+        </div>
+        <div>
+            <label asp-for="CompareAtPrice" class="block text-[11px] uppercase text-fc-muted mb-1">Compare-At Price</label>
+            <input asp-for="CompareAtPrice" type="number" step="0.01" class="fc-input" />
+        </div>
+        <div>
+            <label asp-for="Badge" class="block text-[11px] uppercase text-fc-muted mb-1">Drop Badge</label>
+            <select asp-for="Badge" asp-items="Html.GetEnumSelectList<ProductBadge>()" class="fc-input"></select>
+        </div>
+        <div>
+            <label asp-for="DisplayOrder" class="block text-[11px] uppercase text-fc-muted mb-1">Display Order</label>
+            <input asp-for="DisplayOrder" type="number" class="fc-input" />
+        </div>
+    </div>
+
+    <div>
+        <label asp-for="ShortDescription" class="block text-[11px] uppercase text-fc-muted mb-1">Short Description</label>
+        <input asp-for="ShortDescription" class="fc-input" />
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+            <label asp-for="Description" class="block text-[11px] uppercase text-fc-muted mb-1">Full Description</label>
+            <textarea asp-for="Description" rows="4" class="fc-input"></textarea>
+        </div>
+        <div>
+            <label asp-for="FabricAndCare" class="block text-[11px] uppercase text-fc-muted mb-1">Fabric &amp; Care</label>
+            <textarea asp-for="FabricAndCare" rows="4" class="fc-input"></textarea>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+            <label asp-for="PromoVideoUrl" class="block text-[11px] uppercase text-fc-muted mb-1">Promo Video URL (Optional)</label>
+            <input asp-for="PromoVideoUrl" class="fc-input" />
+        </div>
+        <div>
+            <label asp-for="PromoVideoFile" class="block text-[11px] uppercase text-fc-muted mb-1">Or Upload Promo MP4</label>
+            <input asp-for="PromoVideoFile" type="file" accept=".mp4,.webm" class="fc-input text-xs" />
+        </div>
+    </div>
+
+    <div class="flex gap-6 text-xs">
+        <label class="flex items-center gap-2"><input asp-for="IsFeatured" type="checkbox" /> Featured on Home</label>
+        <label class="flex items-center gap-2"><input asp-for="IsActive" type="checkbox" /> Active in Storefront</label>
+    </div>
+
+    <button type="submit" class="fc-btn-primary">Save Product</button>
+</form>
+
+@if (Model.Id > 0)
+{
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Variants Manager -->
+        <div class="fc-card p-6 space-y-4">
+            <h2 class="text-xs font-bold uppercase tracking-editorial border-b border-fc-border pb-3">Size / Color Variants &amp; Stock</h2>
+
+            <form asp-action="AddVariant" method="post" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                <input type="hidden" name="productId" value="@Model.Id" />
+                <input type="text" name="sku" required placeholder="SKU" class="fc-input py-2 text-xs" />
+                <input type="text" name="size" required placeholder="Size (L)" class="fc-input py-2 text-xs" />
+                <input type="text" name="color" required placeholder="Color" class="fc-input py-2 text-xs" />
+                <input type="number" name="stockQuantity" required value="10" class="fc-input py-2 text-xs" />
+                <button type="submit" class="fc-btn-primary py-2 px-3">Add</button>
+            </form>
+
+            <div class="divide-y divide-fc-border text-xs">
+                @foreach (var v in Model.Variants)
+                {
+                    <div class="py-3 flex items-center justify-between gap-3">
+                        <div>
+                            <p class="font-bold">@v.Size / @v.Color</p>
+                            <p class="text-[11px] text-fc-muted">SKU: @v.Sku</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <form asp-action="UpdateVariantStock" method="post" class="flex items-center gap-1">
+                                <input type="hidden" name="variantId" value="@v.Id" />
+                                <input type="hidden" name="productId" value="@Model.Id" />
+                                <input type="number" name="stockQuantity" value="@v.StockQuantity" class="fc-input w-16 py-1 px-2 text-xs" />
+                                <button type="submit" class="fc-btn-outline py-1 px-2 text-[10px]">Save</button>
+                            </form>
+                            <form asp-action="DeleteVariant" method="post">
+                                <input type="hidden" name="variantId" value="@v.Id" />
+                                <input type="hidden" name="productId" value="@Model.Id" />
+                                <button type="submit" class="text-red-400 text-[11px] underline">Del</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Media Gallery Manager -->
+        <div class="fc-card p-6 space-y-4">
+            <h2 class="text-xs font-bold uppercase tracking-editorial border-b border-fc-border pb-3">Gallery Images (Primary &amp; Hover Swap)</h2>
+
+            <form asp-action="AddMedia" method="post" enctype="multipart/form-data" class="space-y-3">
+                <input type="hidden" name="productId" value="@Model.Id" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="text" name="imageUrl" placeholder="Image URL (/images/products/...)" class="fc-input py-2 text-xs" />
+                    <input type="file" name="imageFile" accept=".jpg,.jpeg,.png,.webp,.svg" class="fc-input py-2 text-xs" />
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                    <div class="flex gap-4">
+                        <label class="flex items-center gap-1.5"><input type="checkbox" name="isPrimary" value="true" /> Primary</label>
+                        <label class="flex items-center gap-1.5"><input type="checkbox" name="isHoverImage" value="true" /> Hover Swap</label>
+                    </div>
+                    <button type="submit" class="fc-btn-primary py-2 px-4">Add Image</button>
+                </div>
+            </form>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                @foreach (var m in Model.Media)
+                {
+                    <div class="border border-fc-border bg-black p-2 space-y-2 text-[10px]">
+                        <img src="@m.Url" alt="@m.AltText" class="w-full aspect-[3/4] object-cover" />
+                        <div class="flex items-center justify-between">
+                            <span class="uppercase text-fc-muted">@(m.IsPrimary ? "Primary" : m.IsHoverImage ? "Hover" : "Gallery")</span>
+                            <form asp-action="DeleteMedia" method="post">
+                                <input type="hidden" name="mediaId" value="@m.Id" />
+                                <input type="hidden" name="productId" value="@Model.Id" />
+                                <button type="submit" class="text-red-400 underline">Remove</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}

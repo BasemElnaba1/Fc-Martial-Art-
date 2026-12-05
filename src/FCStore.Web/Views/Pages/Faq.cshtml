@@ -1,0 +1,34 @@
+@model FCStore.Domain.Entities.StoreSetting
+@{
+    ViewData["Title"] = "FAQ";
+    var faqs = new[]
+    {
+        ("How long does delivery take in Egypt?", "Cairo & Giza orders arrive within 1–2 business days. Alexandria & Delta take 2–3 days. Upper Egypt & Sinai take 3–6 business days via Bosta."),
+        ("How do I get free shipping?", $"Orders totaling {Model.FreeShippingThreshold:N0} EGP or more automatically qualify for free Egypt-wide shipping in your bag and at checkout."),
+        ("What payment methods do you accept?", "We accept Cash on Delivery (COD), InstaPay & Vodafone Cash (upload receipt screenshot at checkout), and online cards via Paymob and Kashier."),
+        ("How does FC sizing fit?", "Our hoodies and tees are intentionally cut in a relaxed boxy streetwear fit. Take your true size for a structured oversized look, or size down one for a closer fit."),
+        ("Can I exchange my size?", "Yes—unworn items with tags intact can be exchanged within 14 days of delivery. Contact us on WhatsApp with your order number.")
+    };
+}
+
+<section class="max-w-4xl mx-auto px-4 sm:px-6 py-14 md:py-20 space-y-10">
+    <div class="border-b border-fc-border pb-6 space-y-2">
+        <p class="text-[11px] uppercase tracking-editorial text-fc-muted">Help Center</p>
+        <h1 class="text-4xl font-bold uppercase tracking-tight">Frequently Asked Questions</h1>
+    </div>
+
+    <div class="divide-y divide-fc-border border-y border-fc-border">
+        @for (var i = 0; i < faqs.Length; i++)
+        {
+            var (q, a) = faqs[i];
+            <div class="py-5">
+                <button type="button" data-accordion-toggle="faq-@i"
+                        class="w-full flex items-center justify-between text-left text-sm font-bold uppercase tracking-wider">
+                    <span>@q</span>
+                    <span class="text-fc-muted">+</span>
+                </button>
+                <p id="faq-@i" class="@(i == 0 ? "" : "hidden ")mt-3 text-xs text-fc-muted leading-relaxed">@a</p>
+            </div>
+        }
+    </div>
+</section>

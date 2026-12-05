@@ -1,0 +1,49 @@
+@model FCStore.Web.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Sign In";
+}
+
+<section class="min-h-[72vh] flex items-center justify-center px-4 py-14">
+    <div class="w-full max-w-md fc-card p-8 space-y-6">
+        <div class="text-center space-y-3 border-b border-fc-border pb-6">
+            <img src="~/images/fc-logo.png" alt="FC" class="h-12 w-auto mx-auto mix-blend-screen" />
+            <p class="text-[10px] uppercase tracking-editorial text-fc-muted">Member &amp; Admin Access</p>
+            <h1 class="text-2xl font-bold uppercase tracking-tight">Sign In</h1>
+        </div>
+
+        <form asp-controller="Account" asp-action="Login" method="post" class="space-y-4">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="text-xs text-red-400"></div>
+
+            <div>
+                <label asp-for="Email" class="block text-[11px] uppercase tracking-wider text-fc-muted mb-1.5">Email Address</label>
+                <input asp-for="Email" class="fc-input" placeholder="you@domain.com" autocomplete="email" />
+                <span asp-validation-for="Email" class="text-xs text-red-400"></span>
+            </div>
+
+            <div>
+                <label asp-for="Password" class="block text-[11px] uppercase tracking-wider text-fc-muted mb-1.5">Password</label>
+                <input asp-for="Password" class="fc-input" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="text-xs text-red-400"></span>
+            </div>
+
+            <label class="flex items-center gap-2 text-xs text-fc-muted">
+                <input asp-for="RememberMe" type="checkbox" /> Keep me signed in
+            </label>
+
+            <button type="submit" class="fc-btn-primary w-full py-3.5">Sign In</button>
+        </form>
+
+        <div class="pt-4 border-t border-fc-border space-y-3 text-center text-xs">
+            <p class="text-fc-muted">
+                New to FC?
+                <a asp-controller="Account" asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl" class="text-fc-text font-semibold underline uppercase tracking-wider ml-1">
+                    Create Account
+                </a>
+            </p>
+            <p class="text-[11px] text-fc-muted">
+                Want to order quickly? <a asp-controller="Shop" asp-action="Index" class="underline hover:text-fc-text">Guest checkout requires no account.</a>
+            </p>
+        </div>
+    </div>
+</section>

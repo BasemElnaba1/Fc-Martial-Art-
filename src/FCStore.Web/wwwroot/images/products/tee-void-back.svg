@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
+  <rect width="600" height="800" fill="#090909"/>
+  <rect x="24" y="24" width="552" height="752" stroke="#262626" stroke-width="1.5"/>
+  <path d="M175 215 L245 185 Q300 192 355 185 L425 215 L505 335 L435 375 L395 295 L395 615 L205 615 L205 295 L165 375 L95 335 Z" fill="#161616" stroke="#52525B" stroke-width="2"/>
+  <rect x="235" y="280" width="130" height="170" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="300" y="360" text-anchor="middle" fill="#FFFFFF" font-family="Arial Black, sans-serif" font-size="42">FC</text>
+  <text x="300" y="405" text-anchor="middle" fill="#A1A1AA" font-family="monospace" font-size="12" letter-spacing="4">NO MERCY</text>
+  <text x="300" y="725" text-anchor="middle" fill="#A1A1AA" font-family="monospace" font-size="13" letter-spacing="4">BOXY 300GSM TEE — BACK</text>
+</svg>

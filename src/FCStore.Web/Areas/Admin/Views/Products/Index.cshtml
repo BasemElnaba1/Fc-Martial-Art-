@@ -1,0 +1,56 @@
+@model IReadOnlyList<Product>
+@{
+    ViewData["Title"] = "Products & Stock";
+}
+
+<div class="flex justify-between items-center">
+    <p class="text-xs text-fc-muted uppercase tracking-wider">@Model.Count Products</p>
+    <a asp-action="Create" class="fc-btn-primary">+ New Product</a>
+</div>
+
+<div class="fc-card overflow-x-auto">
+    <table class="w-full text-left text-xs">
+        <thead>
+            <tr class="border-b border-fc-border text-fc-muted uppercase tracking-wider">
+                <th class="p-4">Product</th>
+                <th class="p-4">Category</th>
+                <th class="p-4">Price</th>
+                <th class="p-4">Badge</th>
+                <th class="p-4">Total Stock</th>
+                <th class="p-4">Status</th>
+                <th class="p-4 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-fc-border">
+            @foreach (var p in Model)
+            {
+                var img = p.Media.FirstOrDefault(m => m.IsPrimary)?.Url ?? p.Media.FirstOrDefault()?.Url;
+                var stock = p.Variants.Sum(v => v.StockQuantity);
+                <tr class="hover:bg-fc-bg/50">
+                    <td class="p-4 flex items-center gap-3">
+                        @if (!string.IsNullOrWhiteSpace(img))
+                        {
+                            <img src="@img" alt="@p.Name" class="w-10 h-12 object-cover border border-fc-border bg-black" />
+                        }
+                        <div>
+                            <p class="font-bold uppercase">@p.Name</p>
+                            <p class="text-[11px] text-fc-muted">/@p.Slug</p>
+                        </div>
+                    </td>
+                    <td class="p-4">@p.Category?.Name</td>
+                    <td class="p-4 font-semibold">@p.BasePrice.ToString("N0") EGP</td>
+                    <td class="p-4">@p.Badge</td>
+                    <td class="p-4">@stock pcs (@p.Variants.Count SKUs)</td>
+                    <td class="p-4">@(p.IsActive ? "Active" : "Hidden")</td>
+                    <td class="p-4 text-right space-x-2">
+                        <a asp-action="Edit" asp-route-id="@p.Id" class="underline">Edit</a>
+                        <form asp-action="Delete" method="post" class="inline" onsubmit="return confirm('Delete this product and its variants?');">
+                            <input type="hidden" name="id" value="@p.Id" />
+                            <button type="submit" class="text-red-400 underline">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

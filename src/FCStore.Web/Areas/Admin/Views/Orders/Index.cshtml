@@ -1,0 +1,68 @@
+@model IReadOnlyList<Order>
+@{
+    ViewData["Title"] = "Orders & Payments";
+}
+
+<div class="flex flex-wrap items-center justify-between gap-4">
+    <form method="get" class="flex flex-wrap items-center gap-3 text-xs">
+        <select name="status" class="fc-input w-auto py-2 text-xs">
+            <option value="">All Order Statuses</option>
+            @foreach (var s in Enum.GetValues<OrderStatus>())
+            {
+                <option value="@s" selected="@(ViewBag.SelectedStatus?.ToString() == s.ToString())">@s</option>
+            }
+        </select>
+        <select name="paymentStatus" class="fc-input w-auto py-2 text-xs">
+            <option value="">All Payment Statuses</option>
+            @foreach (var ps in Enum.GetValues<PaymentStatus>())
+            {
+                <option value="@ps" selected="@(ViewBag.SelectedPaymentStatus?.ToString() == ps.ToString())">@ps</option>
+            }
+        </select>
+        <button type="submit" class="fc-btn-primary py-2 px-4">Filter</button>
+        <a asp-action="Index" class="fc-btn-outline py-2 px-4">Reset</a>
+    </form>
+</div>
+
+<div class="fc-card overflow-x-auto">
+    <table class="w-full text-left text-xs">
+        <thead>
+            <tr class="border-b border-fc-border text-fc-muted uppercase tracking-wider">
+                <th class="p-4">Order #</th>
+                <th class="p-4">Date</th>
+                <th class="p-4">Customer</th>
+                <th class="p-4">Governorate</th>
+                <th class="p-4">Payment</th>
+                <th class="p-4">Pay Status</th>
+                <th class="p-4">Order Status</th>
+                <th class="p-4">Bosta Tracking</th>
+                <th class="p-4 text-right">Total</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-fc-border">
+            @foreach (var o in Model)
+            {
+                <tr class="hover:bg-fc-bg/60">
+                    <td class="p-4 font-bold">
+                        <a asp-action="Details" asp-route-id="@o.Id" class="underline">@o.OrderNumber</a>
+                    </td>
+                    <td class="p-4 text-fc-muted">@o.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td class="p-4">
+                        <span class="block font-semibold">@o.CustomerFullName</span>
+                        <span class="text-fc-muted">@o.CustomerPhone</span>
+                    </td>
+                    <td class="p-4">@o.Governorate?.NameEn</td>
+                    <td class="p-4">@o.PaymentMethod</td>
+                    <td class="p-4">
+                        <span class="px-2 py-0.5 border border-fc-border @(o.PaymentStatus == PaymentStatus.AwaitingReview ? "text-amber-300 border-amber-500/40" : "")">
+                            @o.PaymentStatus
+                        </span>
+                    </td>
+                    <td class="p-4">@o.Status</td>
+                    <td class="p-4 text-fc-muted">@(o.TrackingNumber ?? "—")</td>
+                    <td class="p-4 text-right font-bold">@o.TotalAmount.ToString("N2") EGP</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

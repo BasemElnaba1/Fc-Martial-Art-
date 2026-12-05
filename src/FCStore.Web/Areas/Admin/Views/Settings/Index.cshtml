@@ -1,0 +1,132 @@
+@model FCStore.Web.Areas.Admin.ViewModels.StoreSettingViewModel
+@{
+    ViewData["Title"] = "Store Settings";
+}
+
+<form asp-action="Index" method="post" enctype="multipart/form-data" class="space-y-6 max-w-4xl">
+    <div class="fc-card p-6 space-y-4">
+        <h2 class="text-xs font-bold uppercase tracking-editorial border-b border-fc-border pb-3">Brand &amp; Free Shipping</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+                <label asp-for="StoreName" class="block text-[11px] uppercase text-fc-muted mb-1">Store Name</label>
+                <input asp-for="StoreName" class="fc-input" />
+            </div>
+            <div>
+                <label asp-for="BrandTagline" class="block text-[11px] uppercase text-fc-muted mb-1">Tagline</label>
+                <input asp-for="BrandTagline" class="fc-input" />
+            </div>
+            <div>
+                <label asp-for="FreeShippingThreshold" class="block text-[11px] uppercase text-fc-muted mb-1">Free Shipping Threshold (EGP)</label>
+                <input asp-for="FreeShippingThreshold" type="number" step="0.01" class="fc-input" />
+            </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+            <div class="sm:col-span-2">
+                <label asp-for="AnnouncementBarTemplate" class="block text-[11px] uppercase text-fc-muted mb-1">Announcement Bar ({threshold})</label>
+                <input asp-for="AnnouncementBarTemplate" class="fc-input" />
+            </div>
+            <label class="flex items-center gap-2 text-xs pt-5">
+                <input asp-for="IsAnnouncementBarEnabled" type="checkbox" /> Show Announcement Bar
+            </label>
+        </div>
+    </div>
+
+    <div class="fc-card p-6 space-y-4">
+        <h2 class="text-xs font-bold uppercase tracking-editorial border-b border-fc-border pb-3">Hero Section &amp; Video</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label asp-for="HeroHeadline" class="block text-[11px] uppercase text-fc-muted mb-1">Headline</label>
+                <input asp-for="HeroHeadline" class="fc-input" />
+            </div>
+            <div>
+                <label asp-for="HeroSubheadline" class="block text-[11px] uppercase text-fc-muted mb-1">Subheadline</label>
+                <input asp-for="HeroSubheadline" class="fc-input" />
+            </div>
+            <div>
+                <label asp-for="HeroCtaText" class="block text-[11px] uppercase text-fc-muted mb-1">CTA Text</label>
+                <input asp-for="HeroCtaText" class="fc-input" />
+            </div>
+            <div>
+                <label asp-for="HeroCtaUrl" class="block text-[11px] uppercase text-fc-muted mb-1">CTA URL</label>
+                <input asp-for="HeroCtaUrl" class="fc-input" />
+            </div>
+            <div>
+                <label asp-for="HeroBackgroundImageUrl" class="block text-[11px] uppercase text-fc-muted mb-1">Hero Image URL</label>
+                <input asp-for="HeroBackgroundImageUrl" class="fc-input" />
+            </div>
+            <div>
+                <label asp-for="HeroImageFile" class="block text-[11px] uppercase text-fc-muted mb-1">Or Upload Hero Image</label>
+                <input asp-for="HeroImageFile" type="file" class="fc-input text-xs" />
+            </div>
+            <div>
+                <label asp-for="HeroBackgroundVideoUrl" class="block text-[11px] uppercase text-fc-muted mb-1">Hero Video URL (MP4)</label>
+                <input asp-for="HeroBackgroundVideoUrl" class="fc-input" />
+            </div>
+            <div>
+                <label asp-for="HeroVideoFile" class="block text-[11px] uppercase text-fc-muted mb-1">Or Upload Hero MP4</label>
+                <input asp-for="HeroVideoFile" type="file" accept=".mp4,.webm" class="fc-input text-xs" />
+            </div>
+        </div>
+    </div>
+
+    <div class="fc-card p-6 space-y-4">
+        <h2 class="text-xs font-bold uppercase tracking-editorial border-b border-fc-border pb-3">Egyptian Manual Payment Accounts</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label asp-for="InstaPayHandle" class="block text-[11px] uppercase text-fc-muted mb-1">InstaPay Handle</label>
+                <input asp-for="InstaPayHandle" class="fc-input" />
+            </div>
+            <div>
+                <label asp-for="InstaPayAccountName" class="block text-[11px] uppercase text-fc-muted mb-1">InstaPay Account Name</label>
+                <input asp-for="InstaPayAccountName" class="fc-input" />
+            </div>
+            <div>
+                <label asp-for="VodafoneCashNumber" class="block text-[11px] uppercase text-fc-muted mb-1">Vodafone Cash Number</label>
+                <input asp-for="VodafoneCashNumber" class="fc-input" />
+            </div>
+            <div>
+                <label asp-for="VodafoneCashAccountName" class="block text-[11px] uppercase text-fc-muted mb-1">Vodafone Cash Name</label>
+                <input asp-for="VodafoneCashAccountName" class="fc-input" />
+            </div>
+        </div>
+        <div>
+            <label asp-for="ManualPaymentInstructions" class="block text-[11px] uppercase text-fc-muted mb-1">Checkout Instructions</label>
+            <textarea asp-for="ManualPaymentInstructions" rows="2" class="fc-input"></textarea>
+        </div>
+    </div>
+
+    <div class="fc-card p-6 space-y-4">
+        <h2 class="text-xs font-bold uppercase tracking-editorial border-b border-fc-border pb-3">WhatsApp Support &amp; Abandoned Cart Recovery</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label asp-for="WhatsAppSupportNumber" class="block text-[11px] uppercase text-fc-muted mb-1">WhatsApp Number</label>
+                <input asp-for="WhatsAppSupportNumber" class="fc-input" />
+            </div>
+            <div>
+                <label asp-for="SupportEmail" class="block text-[11px] uppercase text-fc-muted mb-1">Support Email</label>
+                <input asp-for="SupportEmail" class="fc-input" />
+            </div>
+            <div>
+                <label asp-for="InstagramUrl" class="block text-[11px] uppercase text-fc-muted mb-1">Instagram URL</label>
+                <input asp-for="InstagramUrl" class="fc-input" />
+            </div>
+            <div>
+                <label asp-for="TikTokUrl" class="block text-[11px] uppercase text-fc-muted mb-1">TikTok URL</label>
+                <input asp-for="TikTokUrl" class="fc-input" />
+            </div>
+            <div>
+                <label asp-for="AbandonedCartDelayMinutes" class="block text-[11px] uppercase text-fc-muted mb-1">Abandoned Cart Delay (Minutes)</label>
+                <input asp-for="AbandonedCartDelayMinutes" type="number" class="fc-input" />
+            </div>
+            <div>
+                <label asp-for="AbandonedCartDiscountPercent" class="block text-[11px] uppercase text-fc-muted mb-1">Recovery Discount (%)</label>
+                <input asp-for="AbandonedCartDiscountPercent" type="number" step="0.01" class="fc-input" />
+            </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs">
+            <input asp-for="EnableAbandonedCartRecovery" type="checkbox" /> Enable Automated Hangfire WhatsApp Cart Recovery
+        </label>
+    </div>
+
+    <button type="submit" class="fc-btn-primary">Save Settings</button>
+</form>

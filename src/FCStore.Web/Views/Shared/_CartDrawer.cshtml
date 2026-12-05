@@ -1,0 +1,65 @@
+<div id="fc-cart-drawer" class="fixed inset-0 z-50 hidden" aria-hidden="true">
+    <div id="fc-cart-backdrop" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <aside class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-fc-surface border-l border-fc-border flex flex-col">
+        <!-- Drawer Header -->
+        <div class="flex items-center justify-between px-6 py-5 border-b border-fc-border">
+            <div>
+                <h2 class="text-sm font-bold uppercase tracking-editorial">Your Bag</h2>
+                <p id="fc-drawer-count-label" class="text-[11px] text-fc-muted uppercase tracking-wider mt-0.5">0 Items</p>
+            </div>
+            <button type="button" id="fc-cart-close" class="text-xs uppercase tracking-editorial text-fc-muted hover:text-fc-text">
+                Close &times;
+            </button>
+        </div>
+
+        <!-- Free Shipping Progress Bar -->
+        <div class="px-6 py-4 bg-fc-bg border-b border-fc-border space-y-2">
+            <p id="fc-shipping-msg" class="text-[11px] uppercase tracking-wider text-fc-text text-center">
+                Loading shipping status...
+            </p>
+            <div class="w-full h-1.5 bg-fc-border overflow-hidden">
+                <div id="fc-shipping-bar" class="h-full bg-fc-text transition-all duration-300" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <!-- Cart Items -->
+        <div id="fc-drawer-items" class="flex-1 overflow-y-auto px-6 py-4 divide-y divide-fc-border">
+            <div class="py-16 text-center text-xs uppercase tracking-editorial text-fc-muted">
+                Your bag is empty.
+            </div>
+        </div>
+
+        <!-- Coupon & Totals -->
+        <div class="border-t border-fc-border p-6 bg-fc-bg space-y-4">
+            <form id="fc-drawer-coupon-form" class="flex gap-2">
+                <input type="text" id="fc-drawer-coupon-input" placeholder="PROMO CODE (E.G. FC10)"
+                       class="fc-input py-2.5 text-xs uppercase tracking-wider" />
+                <button type="submit" class="fc-btn-outline py-2.5 px-4 shrink-0">Apply</button>
+            </form>
+            <div id="fc-drawer-coupon-badge" class="hidden items-center justify-between text-xs border border-fc-border px-3 py-2 bg-fc-surface">
+                <span>Code: <strong id="fc-drawer-coupon-code" class="uppercase"></strong></span>
+                <button type="button" id="fc-drawer-coupon-remove" class="text-fc-muted hover:text-fc-text uppercase text-[10px] tracking-wider">Remove</button>
+            </div>
+
+            <div class="space-y-1.5 text-xs uppercase tracking-wider">
+                <div class="flex justify-between text-fc-muted">
+                    <span>Subtotal</span>
+                    <span id="fc-drawer-subtotal">0.00 EGP</span>
+                </div>
+                <div id="fc-drawer-discount-row" class="hidden justify-between text-emerald-400">
+                    <span>Discount</span>
+                    <span id="fc-drawer-discount">-0.00 EGP</span>
+                </div>
+                <div class="flex justify-between text-sm font-bold text-fc-text pt-2 border-t border-fc-border">
+                    <span>Estimated Total</span>
+                    <span id="fc-drawer-total">0.00 EGP</span>
+                </div>
+            </div>
+
+            <a asp-controller="Checkout" asp-action="Index" id="fc-drawer-checkout-btn"
+               class="fc-btn-primary w-full text-center">
+                Proceed To Checkout
+            </a>
+        </div>
+    </aside>
+</div>

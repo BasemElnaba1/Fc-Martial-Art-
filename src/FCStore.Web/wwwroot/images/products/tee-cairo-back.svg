@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
+  <rect width="600" height="800" fill="#090909"/>
+  <rect x="24" y="24" width="552" height="752" stroke="#262626" stroke-width="1.5"/>
+  <path d="M175 215 L245 185 Q300 192 355 185 L425 215 L505 335 L435 375 L395 295 L395 615 L205 615 L205 295 L165 375 L95 335 Z" fill="#1F1F23" stroke="#71717A" stroke-width="2"/>
+  <circle cx="300" cy="360" r="68" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="300" y="370" text-anchor="middle" fill="#FFFFFF" font-family="Georgia, serif" font-size="36" font-weight="700">FC</text>
+  <text x="300" y="725" text-anchor="middle" fill="#A1A1AA" font-family="monospace" font-size="13" letter-spacing="4">CAIRO NIGHTS GRAPHIC TEE — BACK</text>
+</svg>

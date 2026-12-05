@@ -1,0 +1,91 @@
+@using FCStore.Infrastructure.Identity
+@model IReadOnlyList<FCStore.Domain.Entities.Order>
+@{
+    ViewData["Title"] = "My Account";
+    var profile = ViewBag.ProfileUser as ApplicationUser;
+}
+
+<section class="max-w-5xl mx-auto px-4 sm:px-6 py-12 md:py-16 space-y-10">
+    <div class="border-b border-fc-border pb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <p class="text-[11px] uppercase tracking-editorial text-fc-muted">Account</p>
+            <h1 class="text-3xl font-bold uppercase tracking-tight mt-1">@(profile?.FullName ?? User.Identity?.Name)</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="fc-btn-primary py-2.5 px-4">Open Admin Dashboard</a>
+            }
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit" class="fc-btn-outline py-2.5 px-4">Sign Out</button>
+            </form>
+        </div>
+    </div>
+
+    @if (TempData["AccountSuccess"] is string msg)
+    {
+        <div class="border border-emerald-500/40 bg-emerald-950/30 text-emerald-300 px-4 py-3 text-xs uppercase tracking-wider">@msg</div>
+    }
+
+    <div class="fc-card p-6 space-y-4">
+        <h2 class="text-xs font-bold uppercase tracking-editorial border-b border-fc-border pb-3">Default Checkout Details</h2>
+        <form asp-controller="Account" asp-action="UpdateProfile" method="post" class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
+            <div>
+                <label class="block text-[10px] uppercase tracking-wider text-fc-muted mb-1">Full Name</label>
+                <input type="text" name="fullName" value="@profile?.FullName" required class="fc-input py-2.5 text-xs" />
+            </div>
+            <div>
+                <label class="block text-[10px] uppercase tracking-wider text-fc-muted mb-1">Phone / WhatsApp</label>
+                <input type="text" name="phoneNumber" value="@profile?.PhoneNumber" placeholder="010XXXXXXXX" class="fc-input py-2.5 text-xs" />
+            </div>
+            <div>
+                <label class="block text-[10px] uppercase tracking-wider text-fc-muted mb-1">Email</label>
+                <input type="email" value="@profile?.Email" readonly class="fc-input py-2.5 text-xs text-fc-muted opacity-75 cursor-not-allowed" />
+            </div>
+            <button type="submit" class="fc-btn-primary py-2.5">Save Defaults</button>
+        </form>
+    </div>
+
+    <div class="space-y-4">
+        <h2 class="text-sm font-bold uppercase tracking-editorial">Order History (@Model.Count)</h2>
+        @if (!Model.Any())
+        {
+            <div class="fc-card p-10 text-center space-y-4">
+                <p class="text-xs uppercase tracking-editorial text-fc-muted">You haven't placed any orders under this account yet.</p>
+                <a asp-controller="Shop" asp-action="Index" class="fc-btn-primary">Shop Drop 01</a>
+            </div>
+        }
+        else
+        {
+            <div class="fc-card overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr class="border-b border-fc-border text-fc-muted uppercase tracking-wider">
+                            <th class="p-4">Order #</th>
+                            <th class="p-4">Date</th>
+                            <th class="p-4">Status</th>
+                            <th class="p-4">Payment</th>
+                            <th class="p-4">Tracking</th>
+                            <th class="p-4 text-right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-fc-border">
+                        @foreach (var o in Model)
+                        {
+                            <tr class="hover:bg-fc-bg/60">
+                                <td class="p-4 font-bold">
+                                    <a asp-controller="Checkout" asp-action="Confirmation" asp-route-orderNumber="@o.OrderNumber" class="underline">@o.OrderNumber</a>
+                                </td>
+                                <td class="p-4 text-fc-muted">@o.CreatedAtUtc.ToString("yyyy-MM-dd")</td>
+                                <td class="p-4">@o.Status</td>
+                                <td class="p-4">@o.PaymentMethod (@o.PaymentStatus)</td>
+                                <td class="p-4 text-fc-muted">@(o.TrackingNumber ?? "Pending")</td>
+                                <td class="p-4 text-right font-semibold">@o.TotalAmount.ToString("N2") EGP</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>

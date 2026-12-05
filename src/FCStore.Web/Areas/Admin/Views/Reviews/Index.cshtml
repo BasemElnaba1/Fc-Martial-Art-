@@ -1,0 +1,52 @@
+@model IReadOnlyList<CustomerReview>
+@{
+    ViewData["Title"] = "Customer Reviews";
+}
+
+<div class="fc-card overflow-x-auto">
+    <table class="w-full text-left text-xs">
+        <thead>
+            <tr class="border-b border-fc-border text-fc-muted uppercase">
+                <th class="p-4">Customer</th>
+                <th class="p-4">Product</th>
+                <th class="p-4">Rating</th>
+                <th class="p-4">Comment</th>
+                <th class="p-4">Approved</th>
+                <th class="p-4">Home Featured</th>
+                <th class="p-4 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-fc-border">
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td class="p-4">
+                        <span class="font-bold block">@r.CustomerName</span>
+                        <span class="text-fc-muted">@r.CustomerCity</span>
+                    </td>
+                    <td class="p-4 text-fc-muted">@(r.Product?.Name ?? "General Store")</td>
+                    <td class="p-4">@r.Rating / 5</td>
+                    <td class="p-4 max-w-md text-fc-muted">@r.Comment</td>
+                    <td class="p-4">
+                        <form asp-action="ToggleApprove" method="post">
+                            <input type="hidden" name="id" value="@r.Id" />
+                            <button type="submit" class="underline">@(r.IsApproved ? "Approved" : "Pending")</button>
+                        </form>
+                    </td>
+                    <td class="p-4">
+                        <form asp-action="ToggleFeatured" method="post">
+                            <input type="hidden" name="id" value="@r.Id" />
+                            <button type="submit" class="underline">@(r.IsFeaturedOnHome ? "Featured" : "No")</button>
+                        </form>
+                    </td>
+                    <td class="p-4 text-right">
+                        <form asp-action="Delete" method="post">
+                            <input type="hidden" name="id" value="@r.Id" />
+                            <button type="submit" class="text-red-400 underline">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

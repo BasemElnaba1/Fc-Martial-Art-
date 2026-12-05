@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
+  <rect width="600" height="800" fill="#090909"/>
+  <rect x="24" y="24" width="552" height="752" stroke="#262626" stroke-width="1.5"/>
+  <path d="M165 225 L235 180 L365 180 L435 225 L495 435 L430 455 L400 325 L400 620 L200 620 L200 325 L170 455 L105 435 Z" fill="#151515" stroke="#52525B" stroke-width="2"/>
+  <line x1="215" y1="270" x2="385" y2="270" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="300" y="340" text-anchor="middle" fill="#FFFFFF" font-family="Arial Black, sans-serif" font-size="32" letter-spacing="10">FC // 01</text>
+  <line x1="215" y1="365" x2="385" y2="365" stroke="#3F3F46" stroke-width="1.5"/>
+  <text x="300" y="725" text-anchor="middle" fill="#A1A1AA" font-family="monospace" font-size="13" letter-spacing="4">MONOLITH UTILITY JACKET — BACK</text>
+</svg>

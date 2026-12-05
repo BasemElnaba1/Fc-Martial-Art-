@@ -1,0 +1,41 @@
+@model IReadOnlyList<ProductBundle>
+@{
+    ViewData["Title"] = "Bundles";
+}
+
+<div class="flex justify-between items-center">
+    <p class="text-xs text-fc-muted uppercase tracking-wider">@Model.Count Bundles</p>
+    <a asp-action="Create" class="fc-btn-primary">+ New Bundle</a>
+</div>
+
+<div class="fc-card overflow-x-auto">
+    <table class="w-full text-left text-xs">
+        <thead>
+            <tr class="border-b border-fc-border text-fc-muted uppercase">
+                <th class="p-4">Bundle</th>
+                <th class="p-4">Included Pieces</th>
+                <th class="p-4">Price</th>
+                <th class="p-4">Status</th>
+                <th class="p-4 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-fc-border">
+            @foreach (var b in Model)
+            {
+                <tr>
+                    <td class="p-4 font-bold uppercase">@b.Name</td>
+                    <td class="p-4 text-fc-muted">@string.Join(", ", b.Items.Select(i => i.Product.Name))</td>
+                    <td class="p-4 font-semibold">@b.BundlePrice.ToString("N0") EGP</td>
+                    <td class="p-4">@(b.IsActive ? "Active" : "Hidden")</td>
+                    <td class="p-4 text-right space-x-3">
+                        <a asp-action="Edit" asp-route-id="@b.Id" class="underline">Edit</a>
+                        <form asp-action="Delete" method="post" class="inline">
+                            <input type="hidden" name="id" value="@b.Id" />
+                            <button type="submit" class="text-red-400 underline">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

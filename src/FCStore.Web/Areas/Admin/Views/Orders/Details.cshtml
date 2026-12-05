@@ -1,0 +1,123 @@
+@model Order
+@{
+    ViewData["Title"] = $"Order {Model.OrderNumber}";
+}
+
+<div class="flex items-center justify-between">
+    <a asp-action="Index" class="text-xs uppercase tracking-editorial text-fc-muted hover:text-fc-text">&larr; All Orders</a>
+    <span class="text-xs text-fc-muted">Created @Model.CreatedAtUtc.ToString("u")</span>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Left: Items & Customer -->
+    <div class="lg:col-span-7 space-y-6">
+        <div class="fc-card p-6 space-y-4">
+            <h2 class="text-xs font-bold uppercase tracking-editorial border-b border-fc-border pb-3">Line Items</h2>
+            <div class="divide-y divide-fc-border">
+                @foreach (var item in Model.Items)
+                {
+                    <div class="py-3 flex justify-between text-xs">
+                        <div>
+                            <p class="font-bold uppercase">@item.ProductNameSnapshot</p>
+                            <p class="text-fc-muted">@item.VariantSummarySnapshot &bull; SKU: @item.SkuSnapshot &bull; Qty: @item.Quantity</p>
+                        </div>
+                        <span class="font-semibold">@item.LineTotal.ToString("N2") EGP</span>
+                    </div>
+                }
+            </div>
+            <div class="border-t border-fc-border pt-4 space-y-1 text-xs">
+                <div class="flex justify-between text-fc-muted"><span>Subtotal</span><span>@Model.Subtotal.ToString("N2") EGP</span></div>
+                <div class="flex justify-between text-fc-muted"><span>Discount</span><span>-@Model.DiscountAmount.ToString("N2") EGP</span></div>
+                <div class="flex justify-between text-fc-muted"><span>Shipping</span><span>@Model.ShippingFee.ToString("N2") EGP</span></div>
+                <div class="flex justify-between text-sm font-bold pt-2 border-t border-fc-border"><span>Total</span><span>@Model.TotalAmount.ToString("N2") EGP</span></div>
+            </div>
+        </div>
+
+        <div class="fc-card p-6 space-y-2 text-xs">
+            <h2 class="text-xs font-bold uppercase tracking-editorial border-b border-fc-border pb-3 mb-3">Customer &amp; Address</h2>
+            <p><strong>Name:</strong> @Model.CustomerFullName</p>
+            <p><strong>Phone:</strong> @Model.CustomerPhone @(!string.IsNullOrWhiteSpace(Model.CustomerSecondaryPhone) ? $"/ {Model.CustomerSecondaryPhone}" : "")</p>
+            <p><strong>Governorate:</strong> @Model.Governorate?.NameEn (@Model.Governorate?.NameAr)</p>
+            <p><strong>City/Area:</strong> @Model.CityOrArea</p>
+            <p><strong>Street:</strong> @Model.StreetAddress @Model.BuildingFloorApartment</p>
+            <p><strong>Notes:</strong> @(Model.DeliveryNotes ?? "—")</p>
+        </div>
+    </div>
+
+    <!-- Right: Payment Approval, Order Status & Bosta Shipping -->
+    <div class="lg:col-span-5 space-y-6">
+        <div class="fc-card p-6 space-y-4">
+            <h2 class="text-xs font-bold uppercase tracking-editorial border-b border-fc-border pb-3">Payment &amp; Transfer Review</h2>
+            <div class="text-xs space-y-1">
+                <p>Method: <strong>@Model.PaymentMethod</strong></p>
+                <p>Status: <strong>@Model.PaymentStatus</strong></p>
+                @if (!string.IsNullOrWhiteSpace(Model.TransferReferenceNote))
+                {
+                    <p>Reference Note: @Model.TransferReferenceNote</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.PaymentGatewayTransactionId))
+                {
+                    <p>Gateway Txn: @Model.PaymentGatewayTransactionId</p>
+                }
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.TransferProofImageUrl))
+            {
+                <div class="space-y-2">
+                    <p class="text-[10px] uppercase tracking-editorial text-fc-muted">Transfer Screenshot</p>
+                    <a href="@Model.TransferProofImageUrl" target="_blank">
+                        <img src="@Model.TransferProofImageUrl" alt="Transfer Proof" class="w-full max-h-72 object-contain border border-fc-border bg-black" />
+                    </a>
+                </div>
+            }
+
+            @if (Model.PaymentStatus == PaymentStatus.AwaitingReview)
+            {
+                <div class="space-y-3 pt-2 border-t border-fc-border">
+                    <form asp-action="ApprovePayment" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <button type="submit" class="fc-btn-primary w-full">Approve Payment &amp; Notify WhatsApp</button>
+                    </form>
+                    <form asp-action="RejectPayment" method="post" class="space-y-2">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="text" name="reason" placeholder="Rejection reason..." class="fc-input text-xs py-2" />
+                        <button type="submit" class="fc-btn-outline w-full text-red-400 border-red-500/40">Reject Proof &amp; Cancel</button>
+                    </form>
+                </div>
+            }
+        </div>
+
+        <div class="fc-card p-6 space-y-4">
+            <h2 class="text-xs font-bold uppercase tracking-editorial border-b border-fc-border pb-3">Order Fulfillment &amp; Bosta</h2>
+            <form asp-action="UpdateStatus" method="post" class="flex gap-2">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <select name="status" class="fc-input py-2 text-xs">
+                    @foreach (var s in Enum.GetValues<OrderStatus>())
+                    {
+                        <option value="@s" selected="@(Model.Status == s)">@s</option>
+                    }
+                </select>
+                <button type="submit" class="fc-btn-outline py-2 px-4 shrink-0">Update</button>
+            </form>
+
+            <div class="pt-3 border-t border-fc-border space-y-3 text-xs">
+                <p>Provider: <strong>@Model.ShippingProvider</strong></p>
+                <p>Tracking #: <strong>@(Model.TrackingNumber ?? "Not Created")</strong></p>
+                <p>Courier State: <strong>@(Model.TrackingStatus ?? "—")</strong></p>
+
+                <form asp-action="CreateBostaShipment" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="fc-btn-primary w-full">Create Bosta Shipment</button>
+                </form>
+
+                @if (!string.IsNullOrWhiteSpace(Model.TrackingNumber))
+                {
+                    <form asp-action="RefreshTracking" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <button type="submit" class="fc-btn-outline w-full">Refresh Bosta Tracking</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

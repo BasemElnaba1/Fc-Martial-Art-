@@ -1,0 +1,68 @@
+@using FCStore.Domain.Enums
+@model FCStore.Web.ViewModels.ShopViewModel
+@{
+    ViewData["Title"] = "Shop";
+}
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-fc-border pb-8 mb-8">
+        <div>
+            <p class="text-[11px] uppercase tracking-editorial text-fc-muted">All Releases</p>
+            <h1 class="text-3xl md:text-5xl font-bold uppercase tracking-tight mt-1">
+                @(string.IsNullOrWhiteSpace(Model.SelectedCategorySlug) ? "Shop Collection" : Model.Categories.FirstOrDefault(c => c.Slug == Model.SelectedCategorySlug)?.Name ?? "Shop")
+            </h1>
+        </div>
+
+        <form method="get" asp-action="Index" class="flex flex-wrap items-center gap-3">
+            <input type="text" name="q" value="@Model.SearchQuery" placeholder="SEARCH PIECES..."
+                   class="fc-input w-48 sm:w-56 py-2.5 text-xs uppercase tracking-wider" />
+            <select name="category" class="fc-input w-auto py-2.5 text-xs uppercase tracking-wider">
+                <option value="">All Categories</option>
+                @foreach (var cat in Model.Categories)
+                {
+                    <option value="@cat.Slug" selected="@(Model.SelectedCategorySlug == cat.Slug)">@cat.Name</option>
+                }
+            </select>
+            <select name="size" class="fc-input w-auto py-2.5 text-xs uppercase tracking-wider">
+                <option value="">All Sizes</option>
+                @foreach (var s in Model.AvailableSizes)
+                {
+                    <option value="@s" selected="@(Model.SelectedSize == s)">@s</option>
+                }
+            </select>
+            <select name="sort" class="fc-input w-auto py-2.5 text-xs uppercase tracking-wider">
+                <option value="" selected="@string.IsNullOrEmpty(Model.SortBy)">Featured</option>
+                <option value="newest" selected="@(Model.SortBy == "newest")">Newest Drop</option>
+                <option value="price_asc" selected="@(Model.SortBy == "price_asc")">Price: Low to High</option>
+                <option value="price_desc" selected="@(Model.SortBy == "price_desc")">Price: High to Low</option>
+            </select>
+            <button type="submit" class="fc-btn-primary py-2.5 px-5">Filter</button>
+            @if (!string.IsNullOrEmpty(Model.SelectedCategorySlug) || !string.IsNullOrEmpty(Model.SelectedSize) || !string.IsNullOrEmpty(Model.SearchQuery))
+            {
+                <a asp-action="Index" class="fc-btn-outline py-2.5 px-4">Reset</a>
+            }
+        </form>
+    </div>
+
+    @if (TempData["CartNotice"] is string notice)
+    {
+        <div class="mb-6 border border-fc-border bg-fc-surface px-4 py-3 text-xs uppercase tracking-wider text-fc-muted">@notice</div>
+    }
+
+    @if (!Model.Products.Any())
+    {
+        <div class="fc-card p-16 text-center space-y-4">
+            <p class="text-sm uppercase tracking-editorial text-fc-muted">No pieces matched your filters.</p>
+            <a asp-action="Index" class="fc-btn-outline">Clear Filters</a>
+        </div>
+    }
+    else
+    {
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            @foreach (var product in Model.Products)
+            {
+                <partial name="_ProductCard" model="product" />
+            }
+        </div>
+    }
+</section>

@@ -1,0 +1,44 @@
+@model IReadOnlyList<ContactInquiry>
+@{
+    ViewData["Title"] = "Contact Inquiries";
+}
+
+<div class="fc-card overflow-x-auto">
+    <table class="w-full text-left text-xs">
+        <thead>
+            <tr class="border-b border-fc-border text-fc-muted uppercase">
+                <th class="p-4">Sender</th>
+                <th class="p-4">Subject</th>
+                <th class="p-4">Message</th>
+                <th class="p-4">Status</th>
+                <th class="p-4 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-fc-border">
+            @foreach (var i in Model)
+            {
+                <tr>
+                    <td class="p-4">
+                        <span class="font-bold block">@i.FullName</span>
+                        <span class="text-fc-muted block">@i.Email</span>
+                        <span class="text-fc-muted">@i.Phone</span>
+                    </td>
+                    <td class="p-4 font-semibold">@i.Subject</td>
+                    <td class="p-4 max-w-md text-fc-muted">@i.Message</td>
+                    <td class="p-4">
+                        <form asp-action="ToggleResolved" method="post">
+                            <input type="hidden" name="id" value="@i.Id" />
+                            <button type="submit" class="underline">@(i.IsResolved ? "Resolved" : "Open")</button>
+                        </form>
+                    </td>
+                    <td class="p-4 text-right">
+                        <form asp-action="Delete" method="post">
+                            <input type="hidden" name="id" value="@i.Id" />
+                            <button type="submit" class="text-red-400 underline">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

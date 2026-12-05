@@ -1,0 +1,39 @@
+@model IReadOnlyList<WhatsAppLog>
+@{
+    ViewData["Title"] = "WhatsApp & Recovery Logs";
+}
+
+<div class="flex flex-wrap items-center justify-between gap-4">
+    <p class="text-xs text-fc-muted uppercase tracking-wider">Latest 100 Meta Cloud API Dispatches</p>
+    <form asp-action="TriggerAbandonedCartJob" method="post">
+        <button type="submit" class="fc-btn-primary">Run Abandoned Cart Recovery Now</button>
+    </form>
+</div>
+
+<div class="fc-card overflow-x-auto">
+    <table class="w-full text-left text-xs">
+        <thead>
+            <tr class="border-b border-fc-border text-fc-muted uppercase">
+                <th class="p-4">Timestamp (UTC)</th>
+                <th class="p-4">Phone</th>
+                <th class="p-4">Type</th>
+                <th class="p-4">Template</th>
+                <th class="p-4">Status</th>
+                <th class="p-4">Message ID / Error</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-fc-border">
+            @foreach (var log in Model)
+            {
+                <tr>
+                    <td class="p-4 text-fc-muted">@log.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                    <td class="p-4 font-semibold">@log.RecipientPhone</td>
+                    <td class="p-4">@log.MessageType</td>
+                    <td class="p-4 text-fc-muted">@log.TemplateName</td>
+                    <td class="p-4">@log.Status</td>
+                    <td class="p-4 text-fc-muted">@(log.ErrorMessage ?? log.ProviderMessageId)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

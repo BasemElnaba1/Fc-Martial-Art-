@@ -1,0 +1,13 @@
+{
+  "name": "fcstore-web",
+  "private": true,
+  "version": "1.0.0",
+  "description": "FC Egyptian Streetwear Storefront Tailwind CSS build pipeline",
+  "scripts": {
+    "css:build": "tailwindcss -i ./Styles/app.css -o ./wwwroot/css/app.css --minify",
+    "css:watch": "tailwindcss -i ./Styles/app.css -o ./wwwroot/css/app.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}

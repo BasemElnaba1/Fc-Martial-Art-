@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <rect width="1600" height="900" fill="#000000"/>
+  <defs>
+    <radialGradient id="g" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#222222"/>
+      <stop offset="60%" stop-color="#0A0A0A"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#g)"/>
+  <g stroke="#262626" stroke-width="1">
+    <line x1="0" y1="180" x2="1600" y2="180"/>
+    <line x1="0" y1="720" x2="1600" y2="720"/>
+    <line x1="240" y1="0" x2="240" y2="900"/>
+    <line x1="1360" y1="0" x2="1360" y2="900"/>
+  </g>
+  <g opacity="0.22">
+    <path d="M580 760 L640 310 L735 240 L800 280 L865 240 L960 310 L1020 760 Z" fill="#181818" stroke="#FFFFFF" stroke-width="2"/>
+    <path d="M720 245 Q800 185 880 245" stroke="#FFFFFF" stroke-width="2" fill="none"/>
+  </g>
+  <text x="800" y="455" text-anchor="middle" fill="#FFFFFF" font-family="Arial Black, sans-serif" font-size="164" font-weight="900" letter-spacing="28" opacity="0.08">FC CAIRO</text>
+</svg>

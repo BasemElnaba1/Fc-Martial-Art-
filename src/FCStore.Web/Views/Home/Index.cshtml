@@ -1,0 +1,179 @@
+@model FCStore.Web.ViewModels.HomeViewModel
+@{
+    ViewData["Title"] = "Cairo Streetwear";
+    var heroVideoUrl = string.IsNullOrWhiteSpace(Model.Settings.HeroBackgroundVideoUrl)
+        ? "/videos/hero-bg.mp4"
+        : Model.Settings.HeroBackgroundVideoUrl;
+    var heroPosterUrl = string.IsNullOrWhiteSpace(Model.Settings.HeroBackgroundImageUrl)
+        || string.Equals(Model.Settings.HeroBackgroundImageUrl, "/images/products/hero-drop.svg", StringComparison.OrdinalIgnoreCase)
+        ? "/images/hero-poster.svg"
+        : Model.Settings.HeroBackgroundImageUrl;
+}
+
+<!-- Full-Bleed Editorial Video Hero -->
+<section class="relative min-h-[calc(100vh-100px)] w-full flex items-end bg-black overflow-hidden border-b border-fc-border">
+    <img src="@heroPosterUrl" alt="" aria-hidden="true"
+         class="absolute inset-0 z-0 w-full h-full object-cover object-[center_20%] pointer-events-none select-none" />
+    <video id="fc-hero-video" autoplay muted loop playsinline preload="auto" poster="@heroPosterUrl" aria-hidden="true"
+           class="absolute inset-0 z-0 w-full h-full object-cover object-[center_20%] transform-gpu will-change-transform pointer-events-none select-none motion-reduce:hidden">
+        <source src="@heroVideoUrl" type="video/mp4" />
+    </video>
+    <div class="pointer-events-none absolute inset-0 z-10 bg-gradient-to-tr from-black/80 via-black/20 to-transparent" aria-hidden="true"></div>
+
+    <div class="relative z-20 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+        <div class="max-w-2xl space-y-5">
+            <p class="text-xs font-semibold uppercase tracking-editorial text-fc-muted">@Model.Settings.BrandTagline</p>
+            <h1 class="text-4xl sm:text-6xl md:text-7xl font-bold uppercase tracking-tight leading-none">
+                @Model.Settings.HeroHeadline
+            </h1>
+            <p class="text-sm sm:text-base text-fc-muted max-w-xl leading-relaxed">
+                @Model.Settings.HeroSubheadline
+            </p>
+            <div class="pt-3 flex flex-wrap gap-4">
+                @{
+                    var heroCtaIsShop = string.Equals(Model.Settings.HeroCtaUrl, "/Shop", StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(Model.Settings.HeroCtaUrl, "#shop-section", StringComparison.OrdinalIgnoreCase);
+                }
+                <a href="@(heroCtaIsShop ? "#shop-section" : Model.Settings.HeroCtaUrl)"
+                   data-smooth-scroll="@(heroCtaIsShop ? "#shop-section" : null)"
+                   class="fc-btn-primary">@Model.Settings.HeroCtaText</a>
+                <a asp-controller="Shop" asp-action="Bundles" class="fc-btn-outline">Shop Bundles</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Drop Grid -->
+<section id="shop-section" class="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+    <div class="flex items-end justify-between border-b border-fc-border pb-5 mb-10">
+        <div>
+            <p class="text-[11px] uppercase tracking-editorial text-fc-muted">Drop 01</p>
+            <h2 class="text-2xl md:text-3xl font-bold uppercase tracking-tight mt-1">Featured Releases</h2>
+        </div>
+        <a asp-controller="Shop" asp-action="Index" class="text-xs font-semibold uppercase tracking-editorial text-fc-muted hover:text-fc-text transition-colors">
+            View All &rarr;
+        </a>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        @foreach (var product in Model.FeaturedProducts)
+        {
+            <partial name="_ProductCard" model="product" />
+        }
+    </div>
+</section>
+
+<!-- Curated Bundles -->
+@if (Model.Bundles.Any())
+{
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+        <div class="flex items-end justify-between border-b border-fc-border pb-5 mb-10">
+            <div>
+                <p class="text-[11px] uppercase tracking-editorial text-fc-muted">Uniform Packs</p>
+                <h2 class="text-2xl md:text-3xl font-bold uppercase tracking-tight mt-1">Curated Bundles</h2>
+            </div>
+            <a asp-controller="Shop" asp-action="Bundles" class="text-xs font-semibold uppercase tracking-editorial text-fc-muted hover:text-fc-text">
+                Customize Sizes &rarr;
+            </a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            @foreach (var bundle in Model.Bundles)
+            {
+                <div class="fc-card grid grid-cols-1 sm:grid-cols-2 overflow-hidden">
+                    <div class="bg-black aspect-[4/3] sm:aspect-auto">
+                        <img src="@(bundle.ImageUrl ?? "/images/products/bundle-uniform.svg")" alt="@bundle.Name"
+                             class="w-full h-full object-cover" />
+                    </div>
+                    <div class="p-6 flex flex-col justify-between gap-4">
+                        <div class="space-y-2">
+                            <span class="text-[10px] uppercase tracking-editorial text-fc-muted">Bundle Offer</span>
+                            <h3 class="text-lg font-bold uppercase tracking-tight">@bundle.Name</h3>
+                            <p class="text-xs text-fc-muted leading-relaxed">@bundle.Description</p>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-3 text-sm font-bold">
+                                <span>@bundle.BundlePrice.ToString("N0") EGP</span>
+                                @if (bundle.CompareAtPrice.HasValue)
+                                {
+                                    <span class="text-xs text-fc-muted line-through">@bundle.CompareAtPrice.Value.ToString("N0") EGP</span>
+                                }
+                            </div>
+                            <a asp-controller="Shop" asp-action="Bundles" class="fc-btn-primary w-full">Select Sizes &amp; Add</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<!-- Dedicated Customer Reviews Section -->
+<section class="border-t border-fc-border bg-fc-surface/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-fc-border pb-5 mb-10">
+            <div>
+                <p class="text-[11px] uppercase tracking-editorial text-fc-muted">Community Proof</p>
+                <h2 class="text-2xl md:text-3xl font-bold uppercase tracking-tight mt-1">Verified Cairo &amp; Egypt Reviews</h2>
+            </div>
+            <button type="button" data-accordion-toggle="fc-home-review-form" class="fc-btn-outline">
+                Write A Review
+            </button>
+        </div>
+
+        @if (TempData["ReviewSuccess"] is string ok)
+        {
+            <div class="mb-6 border border-emerald-500/40 bg-emerald-950/30 text-emerald-300 px-4 py-3 text-xs uppercase tracking-wider">@ok</div>
+        }
+        @if (TempData["ReviewError"] is string err)
+        {
+            <div class="mb-6 border border-red-500/40 bg-red-950/30 text-red-300 px-4 py-3 text-xs uppercase tracking-wider">@err</div>
+        }
+
+        <div id="fc-home-review-form" class="hidden mb-10 fc-card p-6 max-w-2xl">
+            <h3 class="text-sm font-bold uppercase tracking-editorial mb-4">Share Your Fit</h3>
+            <form asp-controller="Home" asp-action="SubmitReview" method="post" class="space-y-4">
+                <input type="hidden" name="returnUrl" value="/" />
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <input type="text" name="customerName" required placeholder="Your Name" class="fc-input" />
+                    <input type="text" name="customerCity" placeholder="Governorate / City" class="fc-input" />
+                    <select name="rating" class="fc-input">
+                        <option value="5">5 Stars — Exceptional</option>
+                        <option value="4">4 Stars — Great</option>
+                        <option value="3">3 Stars — Good</option>
+                        <option value="2">2 Stars — Fair</option>
+                        <option value="1">1 Star — Poor</option>
+                    </select>
+                </div>
+                <input type="text" name="title" placeholder="Headline (Optional)" class="fc-input" />
+                <textarea name="comment" rows="3" required placeholder="Tell us about fabric weight, fit, and delivery..." class="fc-input"></textarea>
+                <button type="submit" class="fc-btn-primary">Submit Review</button>
+            </form>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            @foreach (var review in Model.Reviews)
+            {
+                <article class="fc-card p-5 flex flex-col justify-between gap-4">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="tracking-widest text-fc-text">@(new string('★', review.Rating))@(new string('☆', 5 - review.Rating))</span>
+                            @if (review.IsVerifiedPurchase)
+                            {
+                                <span class="text-[10px] uppercase tracking-wider text-emerald-400">Verified</span>
+                            }
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(review.Title))
+                        {
+                            <h3 class="text-xs font-bold uppercase tracking-wider">@review.Title</h3>
+                        }
+                        <p class="text-xs text-fc-muted leading-relaxed">"@review.Comment"</p>
+                    </div>
+                    <div class="pt-3 border-t border-fc-border flex items-center justify-between text-[11px] uppercase tracking-wider">
+                        <span class="font-semibold">@review.CustomerName</span>
+                        <span class="text-fc-muted">@review.CustomerCity</span>
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+</section>

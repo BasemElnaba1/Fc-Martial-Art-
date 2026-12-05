@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — FC Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+</head>
+<body class="bg-fc-bg text-fc-text min-h-screen flex antialiased">
+    <aside class="w-64 shrink-0 bg-fc-surface border-r border-fc-border hidden md:flex flex-col justify-between p-5">
+        <div class="space-y-6">
+            <div class="flex items-center gap-3 pb-4 border-b border-fc-border">
+                <img src="~/images/fc-logo.png" alt="FC" class="h-8 w-auto mix-blend-screen" />
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-editorial">FC Admin</p>
+                    <p class="text-[10px] text-fc-muted uppercase">Operations</p>
+                </div>
+            </div>
+
+            <nav class="space-y-1 text-xs font-semibold uppercase tracking-wider">
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="block px-3 py-2.5 hover:bg-fc-bg border border-transparent hover:border-fc-border">Dashboard</a>
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="block px-3 py-2.5 hover:bg-fc-bg border border-transparent hover:border-fc-border">Orders &amp; Payments</a>
+                <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="block px-3 py-2.5 hover:bg-fc-bg border border-transparent hover:border-fc-border">Products &amp; Stock</a>
+                <a asp-area="Admin" asp-controller="Categories" asp-action="Index" class="block px-3 py-2.5 hover:bg-fc-bg border border-transparent hover:border-fc-border">Categories</a>
+                <a asp-area="Admin" asp-controller="Bundles" asp-action="Index" class="block px-3 py-2.5 hover:bg-fc-bg border border-transparent hover:border-fc-border">Bundles</a>
+                <a asp-area="Admin" asp-controller="Coupons" asp-action="Index" class="block px-3 py-2.5 hover:bg-fc-bg border border-transparent hover:border-fc-border">Coupons</a>
+                <a asp-area="Admin" asp-controller="Governorates" asp-action="Index" class="block px-3 py-2.5 hover:bg-fc-bg border border-transparent hover:border-fc-border">Governorates</a>
+                <a asp-area="Admin" asp-controller="Reviews" asp-action="Index" class="block px-3 py-2.5 hover:bg-fc-bg border border-transparent hover:border-fc-border">Reviews</a>
+                <a asp-area="Admin" asp-controller="Inquiries" asp-action="Index" class="block px-3 py-2.5 hover:bg-fc-bg border border-transparent hover:border-fc-border">Inquiries</a>
+                <a asp-area="Admin" asp-controller="WhatsAppLogs" asp-action="Index" class="block px-3 py-2.5 hover:bg-fc-bg border border-transparent hover:border-fc-border">WhatsApp &amp; Recovery</a>
+                <a asp-area="Admin" asp-controller="Settings" asp-action="Index" class="block px-3 py-2.5 hover:bg-fc-bg border border-transparent hover:border-fc-border">Store Settings</a>
+                <a href="/Admin/Hangfire" target="_blank" class="block px-3 py-2.5 text-fc-muted hover:text-fc-text hover:bg-fc-bg border border-transparent hover:border-fc-border">Hangfire Jobs &nearr;</a>
+            </nav>
+        </div>
+
+        <div class="pt-4 border-t border-fc-border space-y-2 text-xs">
+            <a asp-area="" asp-controller="Home" asp-action="Index" class="fc-btn-outline w-full py-2">View Storefront</a>
+            <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit" class="w-full py-2 text-center text-fc-muted hover:text-fc-text uppercase tracking-wider text-[11px]">Sign Out</button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+        <header class="h-16 border-b border-fc-border bg-fc-surface/60 px-6 flex items-center justify-between">
+            <h1 class="text-sm font-bold uppercase tracking-editorial">@ViewData["Title"]</h1>
+            <div class="flex items-center gap-4 text-xs text-fc-muted">
+                <a asp-area="" asp-controller="Home" asp-action="Index" class="md:hidden underline">Storefront</a>
+                <span>@User.Identity?.Name</span>
+            </div>
+        </header>
+
+        <main class="p-6 md:p-8 flex-1 space-y-6">
+            @if (TempData["AdminSuccess"] is string msg)
+            {
+                <div class="border border-emerald-500/40 bg-emerald-950/30 text-emerald-300 px-4 py-3 text-xs uppercase tracking-wider">@msg</div>
+            }
+            @if (TempData["AdminError"] is string err)
+            {
+                <div class="border border-red-500/40 bg-red-950/30 text-red-300 px-4 py-3 text-xs uppercase tracking-wider">@err</div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+</body>
+</html>

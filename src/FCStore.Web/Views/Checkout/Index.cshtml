@@ -1,0 +1,416 @@
+@using FCStore.Domain.Enums
+@model FCStore.Web.ViewModels.CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+    var initialGov = Model.Governorates.FirstOrDefault(g => g.Id == Model.GovernorateId);
+    var initialShipping = Model.Cart.QualifiesForFreeShipping ? 0m : (initialGov?.ShippingFee ?? 0m);
+    var initialTotal = Model.Cart.EstimatedTotalBeforeShipping + initialShipping;
+}
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+    <div class="border-b border-fc-border pb-6 mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+            <p class="text-[11px] uppercase tracking-editorial text-fc-muted">Guest-Friendly Checkout</p>
+            <h1 class="text-3xl md:text-4xl font-bold uppercase tracking-tight mt-1">Complete Your Order</h1>
+        </div>
+        <a asp-controller="Shop" asp-action="Index" class="text-xs uppercase tracking-editorial text-fc-muted hover:text-fc-text">&larr; Continue Shopping</a>
+    </div>
+
+    <div asp-validation-summary="ModelOnly" class="mb-6 border border-red-500/40 bg-red-950/30 text-red-300 px-4 py-3 text-xs uppercase tracking-wider"></div>
+
+    <form asp-action="Index" method="post" enctype="multipart/form-data" class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <!-- Left Column: Shipping & Payment -->
+        <div class="lg:col-span-7 space-y-8">
+            <div class="fc-card p-6 space-y-5">
+                <h2 class="text-sm font-bold uppercase tracking-editorial border-b border-fc-border pb-3">1. Contact Information</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label asp-for="CustomerFullName" class="block text-[11px] uppercase tracking-wider text-fc-muted mb-1.5">Full Name *</label>
+                        <input asp-for="CustomerFullName" id="fc-chk-name" placeholder="Ahmed Mohamed" class="fc-input" />
+                        <span asp-validation-for="CustomerFullName" class="text-xs text-red-400"></span>
+                    </div>
+                    <div>
+                        <label asp-for="CustomerPhone" class="block text-[11px] uppercase tracking-wider text-fc-muted mb-1.5">Mobile / WhatsApp Number *</label>
+                        <input asp-for="CustomerPhone" id="fc-chk-phone" placeholder="010XXXXXXXX" class="fc-input" />
+                        <span asp-validation-for="CustomerPhone" class="text-xs text-red-400"></span>
+                    </div>
+                    <div>
+                        <label asp-for="CustomerSecondaryPhone" class="block text-[11px] uppercase tracking-wider text-fc-muted mb-1.5">Secondary Phone (Optional)</label>
+                        <input asp-for="CustomerSecondaryPhone" placeholder="011XXXXXXXX" class="fc-input" />
+                    </div>
+                    <div>
+                        <label asp-for="CustomerEmail" class="block text-[11px] uppercase tracking-wider text-fc-muted mb-1.5">Email (Optional)</label>
+                        <input asp-for="CustomerEmail" id="fc-chk-email" placeholder="you@domain.com" class="fc-input" />
+                        <span asp-validation-for="CustomerEmail" class="text-xs text-red-400"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fc-card p-6 space-y-5">
+                <h2 class="text-sm font-bold uppercase tracking-editorial border-b border-fc-border pb-3">2. Egypt Delivery Address</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label asp-for="GovernorateId" class="block text-[11px] uppercase tracking-wider text-fc-muted mb-1.5">Governorate *</label>
+                        <select asp-for="GovernorateId" id="fc-chk-governorate" class="fc-input">
+                            <option value="0" data-fee="0" data-eta="Select governorate to calculate delivery">-- Select Governorate / اختر المحافظة --</option>
+                            @foreach (var g in Model.Governorates)
+                            {
+                                <option value="@g.Id" data-fee="@g.ShippingFee" data-eta="@g.EstimatedDeliveryTime" data-name-en="@g.NameEn" data-name-ar="@g.NameAr">
+                                    @g.NameEn (@g.NameAr) — @g.ShippingFee.ToString("N0") EGP
+                                </option>
+                            }
+                        </select>
+                        <span asp-validation-for="GovernorateId" class="text-xs text-red-400"></span>
+                    </div>
+                    <div>
+                        <label asp-for="CityOrArea" class="block text-[11px] uppercase tracking-wider text-fc-muted mb-1.5">City / District *</label>
+                        <select id="fc-chk-district-select" class="fc-input mb-2 hidden"></select>
+                        <input asp-for="CityOrArea" id="fc-chk-city" placeholder="e.g. Port Fouad / Maadi / Nasr City" class="fc-input" />
+                        <span asp-validation-for="CityOrArea" class="text-xs text-red-400"></span>
+                    </div>
+                </div>
+                <p id="fc-chk-gov-match-note" class="hidden text-xs text-emerald-400 uppercase tracking-wider"></p>
+                <div>
+                    <label asp-for="StreetAddress" class="block text-[11px] uppercase tracking-wider text-fc-muted mb-1.5">Street Address *</label>
+                    <input asp-for="StreetAddress" id="fc-chk-street" placeholder="Street name, landmark, building no." class="fc-input" />
+                    <span asp-validation-for="StreetAddress" class="text-xs text-red-400"></span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label asp-for="BuildingFloorApartment" class="block text-[11px] uppercase tracking-wider text-fc-muted mb-1.5">Building / Floor / Apt</label>
+                        <input asp-for="BuildingFloorApartment" placeholder="Bldg 12, Floor 3, Apt 6" class="fc-input" />
+                    </div>
+                    <div>
+                        <label asp-for="DeliveryNotes" class="block text-[11px] uppercase tracking-wider text-fc-muted mb-1.5">Courier Notes</label>
+                        <input asp-for="DeliveryNotes" placeholder="Call upon arrival" class="fc-input" />
+                    </div>
+                </div>
+                <p id="fc-chk-eta" class="text-xs uppercase tracking-wider text-fc-muted">
+                    Estimated Delivery: @(initialGov?.EstimatedDeliveryTime ?? "Select governorate to calculate delivery")
+                </p>
+            </div>
+
+            <div class="fc-card p-6 space-y-5">
+                <h2 class="text-sm font-bold uppercase tracking-editorial border-b border-fc-border pb-3">3. Payment Method</h2>
+                <div class="space-y-3">
+                    <label class="flex items-start gap-3 border border-fc-border p-4 cursor-pointer hover:border-fc-text transition-colors">
+                        <input type="radio" asp-for="PaymentMethod" value="@PaymentMethod.CashOnDelivery" class="mt-1 fc-pay-radio" />
+                        <div>
+                            <span class="block text-xs font-bold uppercase tracking-editorial">Cash on Delivery (COD)</span>
+                            <span class="block text-xs text-fc-muted mt-0.5">Pay in cash to the courier upon delivery anywhere in Egypt.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 border border-fc-border p-4 cursor-pointer hover:border-fc-text transition-colors">
+                        <input type="radio" asp-for="PaymentMethod" value="@PaymentMethod.InstaPay" class="mt-1 fc-pay-radio" />
+                        <div>
+                            <span class="block text-xs font-bold uppercase tracking-editorial">InstaPay Transfer</span>
+                            <span class="block text-xs text-fc-muted mt-0.5">Instant transfer via IPA handle with receipt screenshot verification.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 border border-fc-border p-4 cursor-pointer hover:border-fc-text transition-colors">
+                        <input type="radio" asp-for="PaymentMethod" value="@PaymentMethod.VodafoneCash" class="mt-1 fc-pay-radio" />
+                        <div>
+                            <span class="block text-xs font-bold uppercase tracking-editorial">Vodafone Cash</span>
+                            <span class="block text-xs text-fc-muted mt-0.5">Send wallet transfer and attach confirmation screenshot.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 border border-fc-border p-4 cursor-pointer hover:border-fc-text transition-colors">
+                        <input type="radio" asp-for="PaymentMethod" value="@PaymentMethod.PaymobCard" class="mt-1 fc-pay-radio" />
+                        <div>
+                            <span class="block text-xs font-bold uppercase tracking-editorial">Card / Meeza via Paymob</span>
+                            <span class="block text-xs text-fc-muted mt-0.5">Visa, Mastercard, and Meeza encrypted online checkout.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 border border-fc-border p-4 cursor-pointer hover:border-fc-text transition-colors">
+                        <input type="radio" asp-for="PaymentMethod" value="@PaymentMethod.KashierCard" class="mt-1 fc-pay-radio" />
+                        <div>
+                            <span class="block text-xs font-bold uppercase tracking-editorial">Card / Wallet via Kashier</span>
+                            <span class="block text-xs text-fc-muted mt-0.5">Online card &amp; mobile wallet checkout powered by Kashier.</span>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Manual Transfer Details & Screenshot Upload -->
+                <div id="fc-manual-transfer-box" class="hidden border border-fc-border bg-fc-bg p-5 space-y-4">
+                    <div id="fc-instapay-info" class="hidden space-y-2">
+                        <p class="text-[11px] uppercase tracking-editorial text-fc-muted">InstaPay Account</p>
+                        <div class="flex items-center justify-between border border-fc-border p-3 bg-fc-surface">
+                            <div>
+                                <p class="text-sm font-bold">@Model.Settings.InstaPayHandle</p>
+                                <p class="text-xs text-fc-muted">@Model.Settings.InstaPayAccountName</p>
+                            </div>
+                            <button type="button" data-copy-text="@Model.Settings.InstaPayHandle" class="fc-btn-outline py-1.5 px-3">Copy</button>
+                        </div>
+                    </div>
+
+                    <div id="fc-vfcash-info" class="hidden space-y-2">
+                        <p class="text-[11px] uppercase tracking-editorial text-fc-muted">Vodafone Cash Wallet</p>
+                        <div class="flex items-center justify-between border border-fc-border p-3 bg-fc-surface">
+                            <div>
+                                <p class="text-sm font-bold">@Model.Settings.VodafoneCashNumber</p>
+                                <p class="text-xs text-fc-muted">@Model.Settings.VodafoneCashAccountName</p>
+                            </div>
+                            <button type="button" data-copy-text="@Model.Settings.VodafoneCashNumber" class="fc-btn-outline py-1.5 px-3">Copy</button>
+                        </div>
+                    </div>
+
+                    <p class="text-xs text-fc-muted leading-relaxed">@Model.Settings.ManualPaymentInstructions</p>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label asp-for="TransferProofFile" class="block text-[11px] uppercase tracking-wider text-fc-muted mb-1.5">Transfer Confirmation Screenshot *</label>
+                            <input asp-for="TransferProofFile" type="file" accept=".jpg,.jpeg,.png,.webp" class="fc-input text-xs" />
+                            <span asp-validation-for="TransferProofFile" class="text-xs text-red-400"></span>
+                        </div>
+                        <div>
+                            <label asp-for="TransferReferenceNote" class="block text-[11px] uppercase tracking-wider text-fc-muted mb-1.5">Sender Phone / Reference Note (Optional)</label>
+                            <input asp-for="TransferReferenceNote" placeholder="Last 4 digits or reference ID" class="fc-input" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Summary -->
+        <div class="lg:col-span-5">
+            <div class="fc-card p-6 space-y-6 sticky top-24">
+                <h2 class="text-sm font-bold uppercase tracking-editorial border-b border-fc-border pb-3">Order Summary</h2>
+
+                <div class="divide-y divide-fc-border max-h-80 overflow-y-auto">
+                    @foreach (var item in Model.Cart.Items)
+                    {
+                        <div class="py-3 flex items-center gap-3">
+                            <img src="@(item.ImageUrl ?? "/images/products/hoodie-obsidian-front.svg")" alt="@item.Name"
+                                 class="w-14 h-16 object-cover border border-fc-border bg-black shrink-0" />
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs font-bold uppercase truncate">@item.Name</p>
+                                <p class="text-[11px] text-fc-muted">@item.VariantSummary &times; @item.Quantity</p>
+                            </div>
+                            <span class="text-xs font-semibold shrink-0">@item.LineTotal.ToString("N2") EGP</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="space-y-2 text-xs uppercase tracking-wider border-t border-fc-border pt-4">
+                    <div class="flex justify-between text-fc-muted">
+                        <span>Subtotal</span>
+                        <span>@Model.Cart.Subtotal.ToString("N2") EGP</span>
+                    </div>
+                    @if (Model.Cart.DiscountAmount > 0)
+                    {
+                        <div class="flex justify-between text-emerald-400">
+                            <span>Coupon (@Model.Cart.AppliedCouponCode)</span>
+                            <span>-@Model.Cart.DiscountAmount.ToString("N2") EGP</span>
+                        </div>
+                    }
+                    <div class="flex justify-between text-fc-muted">
+                        <span>Shipping</span>
+                        <span id="fc-chk-shipping">
+                            @(Model.Cart.QualifiesForFreeShipping ? "FREE (0.00 EGP)" : (initialGov is null ? "Select governorate" : $"{initialShipping:N2} EGP"))
+                        </span>
+                    </div>
+                    <div class="flex justify-between text-base font-bold text-fc-text pt-3 border-t border-fc-border">
+                        <span>Total</span>
+                        <span id="fc-chk-total">@initialTotal.ToString("N2") EGP</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="fc-btn-primary w-full py-4">Place Order</button>
+            </div>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <script>
+        (function () {
+            const govSelect = document.getElementById('fc-chk-governorate');
+            const districtSelect = document.getElementById('fc-chk-district-select');
+            const cityInput = document.getElementById('fc-chk-city');
+            const streetInput = document.getElementById('fc-chk-street');
+            const matchNote = document.getElementById('fc-chk-gov-match-note');
+            const shippingEl = document.getElementById('fc-chk-shipping');
+            const totalEl = document.getElementById('fc-chk-total');
+            const etaEl = document.getElementById('fc-chk-eta');
+            const netBeforeShipping = @Model.Cart.EstimatedTotalBeforeShipping.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+            const freeShipping = @(Model.Cart.QualifiesForFreeShipping ? "true" : "false");
+
+            const districtsByGov = {
+                'Cairo': ['New Cairo / التجمع', 'Nasr City / مدينة نصر', 'Maadi / المعادي', 'Heliopolis / مصر الجديدة', 'Zamalek / الزمالك', 'Downtown / وسط البلد', 'Madinaty / مدينتي', 'Rehab / الرحاب', 'Shubra / شبرا', 'Helwan / حلوان'],
+                'Giza': ['Dokki / الدقي', 'Mohandessin / المهندسين', 'Sheikh Zayed / الشيخ زايد', '6th of October / 6 أكتوبر', 'Haram / الهرم', 'Faisal / فيصل', 'Hadayek Al Ahram / حدائق الأهرام'],
+                'Alexandria': ['Smouha / سموحة', 'Sidi Gaber / سيدي جابر', 'Miami / ميامي', 'San Stefano / سان ستيفانو', 'Gleem / جليم', 'Stanley / ستانلي', 'Mandara / المندرة', 'Agami / العجمي'],
+                'Port Said': ['Port Fouad / بورفؤاد', 'Al-Sharq / حي الشرق', 'Al-Arab / حي العرب', 'Al-Manakh / حي المناخ', 'Al-Zuhur / حي الزهور', 'Al-Dawahy / حي الضواحي', 'Al-Ganoub / حي الجنوب'],
+                'Qalyubia': ['Banha / بنها', 'Shubra El Kheima / شبرا الخيمة', 'Obour City / مدينة العبور', 'Qalyub / قليوب'],
+                'Sharqia': ['Zagazig / الزقازيق', '10th of Ramadan / العاشر من رمضان', 'Bilbeis / بلبيس'],
+                'Dakahlia': ['Mansoura / المنصورة', 'Talkha / طلخا', 'Mit Ghamr / ميت غمر'],
+                'Gharbia': ['Tanta / طنطا', 'El Mahalla El Kubra / المحلة الكبرى'],
+                'Ismailia': ['Ismailia City / الإسماعيلية', 'Fayed / فايد'],
+                'Suez': ['Suez City / السويس', 'Ain Sokhna / العين السخنة'],
+                'Red Sea': ['Hurghada / الغردقة', 'El Gouna / الجونة', 'Safaga / سفاجا'],
+                'South Sinai': ['Sharm El Sheikh / شرم الشيخ', 'Dahab / دهب'],
+                'Damietta': ['Damietta / دمياط', 'New Damietta / دمياط الجديدة', 'Ras El Bar / رأس البر'],
+                'Luxor': ['Luxor City / الأقصر'],
+                'Aswan': ['Aswan City / أسوان']
+            };
+
+            const aliasMap = {
+                'portsaid': 'Port Said', 'بورسعيد': 'Port Said', 'portfouad': 'Port Said', 'portfoad': 'Port Said', 'بورفؤاد': 'Port Said', 'بورفواد': 'Port Said',
+                'cairo': 'Cairo', 'القاهره': 'Cairo', 'newcairo': 'Cairo', 'التجمع': 'Cairo', 'maadi': 'Cairo', 'المعادي': 'Cairo', 'nasrcity': 'Cairo', 'مدينهنصر': 'Cairo', 'heliopolis': 'Cairo',
+                'giza': 'Giza', 'الجيزه': 'Giza', 'sheikhzayed': 'Giza', 'الشيخزايد': 'Giza', 'october': 'Giza', 'اكتوبر': 'Giza', 'dokki': 'Giza', 'mohandessin': 'Giza',
+                'alexandria': 'Alexandria', 'alex': 'Alexandria', 'الاسكندريه': 'Alexandria', 'اسكندريه': 'Alexandria', 'smouha': 'Alexandria',
+                'hurghada': 'Red Sea', 'الغردقه': 'Red Sea', 'elgouna': 'Red Sea', 'الجونه': 'Red Sea',
+                'sharm': 'South Sinai', 'شرمالشيخ': 'South Sinai', 'dahab': 'South Sinai',
+                'mansoura': 'Dakahlia', 'المنصوره': 'Dakahlia', 'tanta': 'Gharbia', 'طنطا': 'Gharbia', 'zagazig': 'Sharqia', 'الزقازيق': 'Sharqia'
+            };
+
+            function normalizeText(str) {
+                return String(str || '')
+                    .trim()
+                    .toLowerCase()
+                    .replace(/[أإآ]/g, 'ا')
+                    .replace(/ة/g, 'ه')
+                    .replace(/ى/g, 'ي')
+                    .replace(/ؤ/g, 'و')
+                    .replace(/ئ/g, 'ي')
+                    .replace(/[^a-z0-9\u0600-\u06FF]/g, '');
+            }
+
+            function populateDistricts() {
+                const opt = govSelect?.options[govSelect.selectedIndex];
+                const govEn = opt?.dataset?.nameEn || '';
+                const list = districtsByGov[govEn];
+                if (!districtSelect) return;
+
+                if (!list || list.length === 0) {
+                    districtSelect.classList.add('hidden');
+                    return;
+                }
+
+                const currentVal = (cityInput?.value || '').trim();
+                districtSelect.innerHTML = '<option value="">-- Pick District / اختر المنطقة --</option>'
+                    + list.map(d => `<option value="${d}">${d}</option>`).join('')
+                    + '<option value="__manual__">Other (Write manually)</option>';
+                districtSelect.classList.remove('hidden');
+
+                const matchedOption = Array.from(districtSelect.options).find(o => o.value && currentVal && o.value.toLowerCase().includes(currentVal.toLowerCase()));
+                if (matchedOption) {
+                    districtSelect.value = matchedOption.value;
+                }
+            }
+
+            function updateTotals() {
+                const opt = govSelect?.options[govSelect.selectedIndex];
+                if (!opt) return;
+                const hasGov = Number(opt.value || 0) > 0;
+                const fee = freeShipping ? 0 : Number(opt.dataset.fee || 0);
+                if (shippingEl) {
+                    shippingEl.textContent = freeShipping
+                        ? 'FREE (0.00 EGP)'
+                        : (hasGov ? window.FCStore.formatEgp(fee) : 'Select governorate');
+                }
+                if (totalEl) totalEl.textContent = window.FCStore.formatEgp(netBeforeShipping + fee);
+                if (etaEl) etaEl.textContent = `Estimated Delivery: ${opt.dataset.eta || 'Select governorate to calculate delivery'}`;
+                populateDistricts();
+            }
+
+            function autoMatchGovernorate() {
+                const combined = normalizeText(`${cityInput?.value || ''} ${streetInput?.value || ''}`);
+                if (!combined || !govSelect) return;
+
+                let matchedNameEn = null;
+                for (const opt of govSelect.options) {
+                    const enNorm = normalizeText(opt.dataset?.nameEn);
+                    const arNorm = normalizeText(opt.dataset?.nameAr);
+                    if ((enNorm && combined.includes(enNorm)) || (arNorm && combined.includes(arNorm))) {
+                        matchedNameEn = opt.dataset.nameEn;
+                        break;
+                    }
+                }
+
+                if (!matchedNameEn) {
+                    for (const [alias, govEn] of Object.entries(aliasMap)) {
+                        if (combined.includes(alias)) {
+                            matchedNameEn = govEn;
+                            break;
+                        }
+                    }
+                }
+
+                if (!matchedNameEn) return;
+
+                const targetOpt = Array.from(govSelect.options).find(o => o.dataset?.nameEn === matchedNameEn);
+                if (targetOpt && govSelect.value !== targetOpt.value) {
+                    govSelect.value = targetOpt.value;
+                    updateTotals();
+                    if (matchNote) {
+                        matchNote.textContent = `Governorate auto-matched to ${targetOpt.dataset.nameEn} (${targetOpt.dataset.nameAr}) — ${targetOpt.dataset.fee} EGP shipping`;
+                        matchNote.classList.remove('hidden');
+                    }
+                    window.FCStore?.showToast(`Governorate set to ${targetOpt.dataset.nameEn}`);
+                }
+            }
+
+            govSelect?.addEventListener('change', () => {
+                if (matchNote) matchNote.classList.add('hidden');
+                updateTotals();
+            });
+
+            districtSelect?.addEventListener('change', () => {
+                if (districtSelect.value === '__manual__') {
+                    if (cityInput) {
+                        cityInput.value = '';
+                        cityInput.focus();
+                    }
+                } else if (districtSelect.value && cityInput) {
+                    cityInput.value = districtSelect.value;
+                }
+            });
+
+            cityInput?.addEventListener('input', autoMatchGovernorate);
+            cityInput?.addEventListener('change', autoMatchGovernorate);
+            streetInput?.addEventListener('input', autoMatchGovernorate);
+            streetInput?.addEventListener('change', autoMatchGovernorate);
+
+            updateTotals();
+            setTimeout(autoMatchGovernorate, 250);
+
+            const manualBox = document.getElementById('fc-manual-transfer-box');
+            const instaInfo = document.getElementById('fc-instapay-info');
+            const vfInfo = document.getElementById('fc-vfcash-info');
+
+            function updatePaymentPanels() {
+                const checked = document.querySelector('.fc-pay-radio:checked')?.value;
+                const isInsta = checked === 'InstaPay' || checked === '2';
+                const isVf = checked === 'VodafoneCash' || checked === '3';
+                if (manualBox) manualBox.classList.toggle('hidden', !(isInsta || isVf));
+                if (instaInfo) instaInfo.classList.toggle('hidden', !isInsta);
+                if (vfInfo) vfInfo.classList.toggle('hidden', !isVf);
+            }
+
+            document.querySelectorAll('.fc-pay-radio').forEach(r => r.addEventListener('change', updatePaymentPanels));
+            updatePaymentPanels();
+
+            // Capture guest phone/name/email for abandoned cart WhatsApp recovery
+            const nameEl = document.getElementById('fc-chk-name');
+            const phoneEl = document.getElementById('fc-chk-phone');
+            const emailEl = document.getElementById('fc-chk-email');
+
+            async function captureContact() {
+                const phone = phoneEl?.value?.trim();
+                if (!phone) return;
+                await window.FCStore.apiRequest('/Cart/CaptureContact', 'POST', {
+                    name: nameEl?.value?.trim() || null,
+                    phone,
+                    email: emailEl?.value?.trim() || null
+                });
+            }
+
+            phoneEl?.addEventListener('blur', captureContact);
+            emailEl?.addEventListener('blur', captureContact);
+        })();
+    </script>
+}

@@ -1,0 +1,15 @@
+bin/
+obj/
+node_modules/
+.vs/
+.vscode/
+*.user
+*.suo
+*.sln.docstates
+src/FCStore.Web/wwwroot/uploads/*
+!src/FCStore.Web/wwwroot/uploads/.gitkeep
+src/FCStore.Web/wwwroot/css/app.css
+*.db
+*.db-shm
+*.db-wal
+.localdata/

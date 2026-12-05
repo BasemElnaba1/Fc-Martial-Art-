@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
+  <rect width="600" height="800" fill="#0A0A0A"/>
+  <rect x="24" y="24" width="552" height="752" stroke="#262626" stroke-width="1.5"/>
+  <path d="M165 250 L225 190 Q300 165 375 190 L435 250 L490 420 L430 440 L405 330 L405 620 L195 620 L195 330 L170 440 L110 420 Z" fill="#141414" stroke="#52525B" stroke-width="2"/>
+  <text x="300" y="325" text-anchor="middle" fill="#FFFFFF" font-family="Arial Black, sans-serif" font-size="22" letter-spacing="8">BUILT IN</text>
+  <text x="300" y="365" text-anchor="middle" fill="#FFFFFF" font-family="Arial Black, sans-serif" font-size="38" letter-spacing="10">THE DARK</text>
+  <line x1="220" y1="390" x2="380" y2="390" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="300" y="420" text-anchor="middle" fill="#A1A1AA" font-family="monospace" font-size="14" letter-spacing="6">CAIRO // DROP 01</text>
+  <text x="300" y="725" text-anchor="middle" fill="#A1A1AA" font-family="monospace" font-size="13" letter-spacing="4">480GSM HEAVYWEIGHT HOODIE — BACK</text>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
+  <rect width="600" height="800" fill="#111111"/>
+  <rect x="24" y="24" width="552" height="752" stroke="#262626" stroke-width="1.5"/>
+  <path d="M165 250 L225 190 Q300 150 375 190 L435 250 L490 420 L430 440 L405 330 L405 620 L195 620 L195 330 L170 440 L110 420 Z" fill="#050505" stroke="#3F3F46" stroke-width="2"/>
+  <path d="M235 195 Q300 120 365 195 Q335 235 300 235 Q265 235 235 195 Z" fill="#090909" stroke="#52525B" stroke-width="2"/>
+  <rect x="230" y="445" width="140" height="85" rx="6" fill="#0B0B0B" stroke="#262626" stroke-width="1.5"/>
+  <text x="300" y="330" text-anchor="middle" fill="#FFFFFF" font-family="Georgia, serif" font-size="44" font-weight="700" letter-spacing="8">FC</text>
+  <text x="300" y="725" text-anchor="middle" fill="#A1A1AA" font-family="monospace" font-size="13" letter-spacing="4">480GSM HEAVYWEIGHT HOODIE — FRONT</text>
+</svg>
