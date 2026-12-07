@@ -8,7 +8,6 @@ node_modules/
 *.sln.docstates
 src/FCStore.Web/wwwroot/uploads/*
 !src/FCStore.Web/wwwroot/uploads/.gitkeep
-src/FCStore.Web/wwwroot/css/app.css
 *.db
 *.db-shm
 *.db-wal
