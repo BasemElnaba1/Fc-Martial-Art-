@@ -3,29 +3,30 @@
     ViewData["Title"] = "Curated Bundles";
 }
 
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-    <div class="border-b border-fc-border pb-6 mb-10">
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+    <div class="border-b border-fc-border pb-5 md:pb-6 mb-8 md:mb-10">
         <p class="text-[11px] uppercase tracking-editorial text-fc-muted">Uniform Sets</p>
-        <h1 class="text-3xl md:text-5xl font-bold uppercase tracking-tight mt-1">Product Bundles</h1>
+        <h1 class="text-2xl sm:text-3xl md:text-5xl font-bold uppercase tracking-tight mt-1">Product Bundles</h1>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
         @foreach (var bundle in Model.Bundles)
         {
+            var allItemsInStock = bundle.Items.All(i => i.Product.Variants.Any(x => x.IsActive && x.StockQuantity > 0));
             <article class="fc-card overflow-hidden flex flex-col">
-                <div class="aspect-[16/10] bg-black border-b border-fc-border">
+                <div class="aspect-square sm:aspect-[4/3] bg-[#0A0A0A] border-b border-fc-border flex items-center justify-center p-3">
                     <img src="@(bundle.ImageUrl ?? "/images/products/bundle-uniform.svg")" alt="@bundle.Name"
-                         class="w-full h-full object-cover" />
+                         class="w-full h-full object-contain object-center" />
                 </div>
-                <div class="p-6 space-y-5 flex-1 flex flex-col justify-between" data-bundle-card="@bundle.Id">
+                <div class="p-4 sm:p-6 space-y-5 flex-1 flex flex-col justify-between" data-bundle-card="@bundle.Id">
                     <div class="space-y-2">
-                        <div class="flex items-center justify-between gap-4">
-                            <h2 class="text-xl font-bold uppercase tracking-tight">@bundle.Name</h2>
-                            <div class="text-right">
-                                <span class="text-lg font-bold">@bundle.BundlePrice.ToString("N0") EGP</span>
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 sm:gap-4">
+                            <h2 class="text-lg sm:text-xl font-bold uppercase tracking-tight leading-snug">@bundle.Name</h2>
+                            <div class="flex items-baseline gap-2.5 sm:block sm:text-right shrink-0">
+                                <span class="text-base sm:text-lg font-bold whitespace-nowrap">@bundle.BundlePrice.ToString("N0") EGP</span>
                                 @if (bundle.CompareAtPrice.HasValue)
                                 {
-                                    <span class="block text-xs text-fc-muted line-through">@bundle.CompareAtPrice.Value.ToString("N0") EGP</span>
+                                    <span class="text-xs text-fc-muted line-through whitespace-nowrap sm:block">@bundle.CompareAtPrice.Value.ToString("N0") EGP</span>
                                 }
                             </div>
                         </div>
@@ -36,20 +37,28 @@
                         <p class="text-[10px] font-bold uppercase tracking-editorial text-fc-muted">Choose Size For Each Piece</p>
                         @foreach (var item in bundle.Items)
                         {
-                            <div class="flex items-center justify-between gap-4 text-xs">
+                            var variants = item.Product.Variants.Where(x => x.IsActive && x.StockQuantity > 0).ToList();
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 text-xs">
                                 <span class="font-semibold uppercase">@item.Quantity&times; @item.Product.Name</span>
-                                <select data-bundle-product="@item.ProductId" class="fc-input w-44 py-2 text-xs">
-                                    @foreach (var v in item.Product.Variants.Where(x => x.IsActive && x.StockQuantity > 0))
+                                <select data-bundle-product="@item.ProductId" class="fc-input w-full sm:w-48 py-2.5 sm:py-2 text-xs" @(variants.Count == 0 ? "disabled" : null)>
+                                    @if (variants.Count == 0)
                                     {
-                                        <option value="@v.Id">@v.Size — @v.Color</option>
+                                        <option value="" selected disabled>Out of stock</option>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var v in variants)
+                                        {
+                                            <option value="@v.Id">@v.Size — @v.Color</option>
+                                        }
                                     }
                                 </select>
                             </div>
                         }
                     </div>
 
-                    <button type="button" data-add-bundle="@bundle.Id" class="fc-btn-primary w-full">
-                        Add Bundle To Bag
+                    <button type="button" data-add-bundle="@bundle.Id" class="fc-btn-primary w-full disabled:opacity-40 disabled:cursor-not-allowed" @(!allItemsInStock ? "disabled" : null)>
+                        @(allItemsInStock ? "Add Bundle To Bag" : "Currently Out Of Stock")
                     </button>
                 </div>
             </article>

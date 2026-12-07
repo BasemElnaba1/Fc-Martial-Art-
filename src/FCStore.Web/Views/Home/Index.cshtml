@@ -66,31 +66,31 @@
 <!-- Curated Bundles -->
 @if (Model.Bundles.Any())
 {
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
-        <div class="flex items-end justify-between border-b border-fc-border pb-5 mb-10">
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-fc-border pb-5 mb-8 md:mb-10">
             <div>
                 <p class="text-[11px] uppercase tracking-editorial text-fc-muted">Uniform Packs</p>
                 <h2 class="text-2xl md:text-3xl font-bold uppercase tracking-tight mt-1">Curated Bundles</h2>
             </div>
-            <a asp-controller="Shop" asp-action="Bundles" class="text-xs font-semibold uppercase tracking-editorial text-fc-muted hover:text-fc-text">
+            <a asp-controller="Shop" asp-action="Bundles" class="text-xs font-semibold uppercase tracking-editorial text-fc-muted hover:text-fc-text shrink-0">
                 Customize Sizes &rarr;
             </a>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
             @foreach (var bundle in Model.Bundles)
             {
                 <div class="fc-card grid grid-cols-1 sm:grid-cols-2 overflow-hidden">
-                    <div class="bg-black aspect-[4/3] sm:aspect-auto">
+                    <div class="bg-[#0A0A0A] aspect-square sm:aspect-auto sm:min-h-[280px] border-b sm:border-b-0 sm:border-r border-fc-border flex items-center justify-center p-2 sm:p-3">
                         <img src="@(bundle.ImageUrl ?? "/images/products/bundle-uniform.svg")" alt="@bundle.Name"
-                             class="w-full h-full object-cover" />
+                             class="w-full h-full object-contain object-center" />
                     </div>
-                    <div class="p-6 flex flex-col justify-between gap-4">
-                        <div class="space-y-2">
+                    <div class="p-4 sm:p-6 flex flex-col justify-between gap-4">
+                        <div class="space-y-1.5 sm:space-y-2">
                             <span class="text-[10px] uppercase tracking-editorial text-fc-muted">Bundle Offer</span>
-                            <h3 class="text-lg font-bold uppercase tracking-tight">@bundle.Name</h3>
+                            <h3 class="text-base sm:text-lg font-bold uppercase tracking-tight leading-snug">@bundle.Name</h3>
                             <p class="text-xs text-fc-muted leading-relaxed">@bundle.Description</p>
                         </div>
-                        <div class="space-y-4">
+                        <div class="space-y-3 sm:space-y-4">
                             <div class="flex items-center gap-3 text-sm font-bold">
                                 <span>@bundle.BundlePrice.ToString("N0") EGP</span>
                                 @if (bundle.CompareAtPrice.HasValue)
