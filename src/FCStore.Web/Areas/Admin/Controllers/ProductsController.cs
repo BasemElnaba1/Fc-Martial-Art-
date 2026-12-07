@@ -70,6 +70,8 @@ public sealed class ProductsController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [RequestSizeLimit(52428800)]
+    [RequestFormLimits(MultipartBodyLengthLimit = 52428800)]
     public async Task<IActionResult> Save(ProductFormViewModel model, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
@@ -307,6 +309,8 @@ public sealed class ProductsController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [RequestSizeLimit(52428800)]
+    [RequestFormLimits(MultipartBodyLengthLimit = 52428800)]
     public async Task<IActionResult> AddMedia(int productId, IFormFile? imageFile, bool isPrimary, bool isHoverImage, CancellationToken cancellationToken)
     {
         if (imageFile is not { Length: > 0 })
