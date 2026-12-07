@@ -7,6 +7,13 @@
     var announcementText = settings.AnnouncementBarTemplate.Replace("{threshold}", thresholdText);
     var waDigits = new string((settings.WhatsAppSupportNumber ?? "+201000000000").Where(char.IsDigit).ToArray());
     var csrfToken = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+    var pageTitle = ViewData["Title"] as string;
+    var brandName = string.IsNullOrWhiteSpace(settings.StoreName) || settings.StoreName == "FC"
+        ? "FCMartialArt"
+        : settings.StoreName;
+    var fullTitle = string.IsNullOrWhiteSpace(pageTitle) || string.Equals(pageTitle, brandName, StringComparison.OrdinalIgnoreCase)
+        ? brandName
+        : $"{pageTitle} — {brandName}";
 }
 <!DOCTYPE html>
 <html lang="en" class="dark">
@@ -14,7 +21,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="@csrfToken" />
-    <title>@ViewData["Title"] — @settings.StoreName</title>
+    <title>@fullTitle</title>
+    <link rel="icon" type="image/png" href="~/images/fc-logo.png" asp-append-version="true" />
+    <link rel="shortcut icon" type="image/png" href="~/images/fc-logo.png" asp-append-version="true" />
+    <link rel="apple-touch-icon" href="~/images/fc-logo.png" asp-append-version="true" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -49,8 +59,8 @@
 
             <!-- Centered Monochrome Gothic Logo -->
             <div class="flex justify-center">
-                <a asp-controller="Home" asp-action="Index" class="inline-flex items-center group" aria-label="FC Home">
-                    <img src="~/images/fc-logo.png" alt="@settings.StoreName"
+                <a asp-controller="Home" asp-action="Index" class="inline-flex items-center group" aria-label="@brandName Home">
+                    <img src="~/images/fc-logo.png" alt="@brandName"
                          class="h-10 md:h-12 w-auto object-contain mix-blend-screen transition-opacity group-hover:opacity-80" />
                 </a>
             </div>

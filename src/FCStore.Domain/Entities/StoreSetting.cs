@@ -4,7 +4,7 @@ namespace FCStore.Domain.Entities;
 
 public class StoreSetting : BaseEntity
 {
-    public string StoreName { get; set; } = "FC";
+    public string StoreName { get; set; } = "FCMartialArt";
     public string BrandTagline { get; set; } = "CAIRO STREETWEAR CULTURE";
     public string CurrencyCode { get; set; } = "EGP";
 

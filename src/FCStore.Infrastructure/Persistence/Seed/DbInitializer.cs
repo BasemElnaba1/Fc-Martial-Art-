@@ -74,7 +74,7 @@ public static class DbInitializer
 
         dbContext.StoreSettings.Add(new StoreSetting
         {
-            StoreName = "FC",
+            StoreName = "FCMartialArt",
             BrandTagline = "CAIRO STREETWEAR CULTURE",
             CurrencyCode = "EGP",
             FreeShippingThreshold = 2500m,

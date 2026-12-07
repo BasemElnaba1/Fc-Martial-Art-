@@ -106,7 +106,7 @@ public sealed class BundleFormViewModel
 public sealed class StoreSettingViewModel
 {
     public int Id { get; set; }
-    public string StoreName { get; set; } = "FC";
+    public string StoreName { get; set; } = "FCMartialArt";
     public string BrandTagline { get; set; } = string.Empty;
     public string CurrencyCode { get; set; } = "EGP";
     public decimal FreeShippingThreshold { get; set; }
