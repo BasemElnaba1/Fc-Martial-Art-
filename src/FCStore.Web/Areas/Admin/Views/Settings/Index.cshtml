@@ -51,20 +51,18 @@
                 <input asp-for="HeroCtaUrl" class="fc-input" />
             </div>
             <div>
-                <label asp-for="HeroBackgroundImageUrl" class="block text-[11px] uppercase text-fc-muted mb-1">Hero Image URL</label>
-                <input asp-for="HeroBackgroundImageUrl" class="fc-input" />
+                <input type="hidden" asp-for="HeroBackgroundImageUrl" />
+                <label asp-for="HeroImageFile" class="block text-[11px] uppercase text-fc-muted mb-1">Upload Hero Poster Image</label>
+                <input asp-for="HeroImageFile" type="file" accept=".jpg,.jpeg,.png,.webp,.svg" class="fc-input text-xs" />
             </div>
             <div>
-                <label asp-for="HeroImageFile" class="block text-[11px] uppercase text-fc-muted mb-1">Or Upload Hero Image</label>
-                <input asp-for="HeroImageFile" type="file" class="fc-input text-xs" />
-            </div>
-            <div>
-                <label asp-for="HeroBackgroundVideoUrl" class="block text-[11px] uppercase text-fc-muted mb-1">Hero Video URL (MP4)</label>
-                <input asp-for="HeroBackgroundVideoUrl" class="fc-input" />
-            </div>
-            <div>
-                <label asp-for="HeroVideoFile" class="block text-[11px] uppercase text-fc-muted mb-1">Or Upload Hero MP4</label>
+                <input type="hidden" asp-for="HeroBackgroundVideoUrl" />
+                <label asp-for="HeroVideoFile" class="block text-[11px] uppercase text-fc-muted mb-1">Upload Hero Background Video (MP4/WebM)</label>
                 <input asp-for="HeroVideoFile" type="file" accept=".mp4,.webm" class="fc-input text-xs" />
+                @if (!string.IsNullOrWhiteSpace(Model.HeroBackgroundVideoUrl))
+                {
+                    <p class="text-[11px] text-emerald-400 mt-1">Current video: @System.IO.Path.GetFileName(Model.HeroBackgroundVideoUrl)</p>
+                }
             </div>
         </div>
     </div>

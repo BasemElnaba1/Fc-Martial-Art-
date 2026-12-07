@@ -261,6 +261,11 @@ public sealed class CheckoutService(
             await unitOfWork.CommitTransactionAsync(cancellationToken);
 
             backgroundJobClient.Enqueue<IWhatsAppService>(w => w.SendOrderConfirmationAsync(order.Id, CancellationToken.None));
+            backgroundJobClient.Enqueue<IOrderAutomationService>(a => a.RunHousekeepingAsync(CancellationToken.None));
+            if (order.Status == OrderStatus.Confirmed)
+            {
+                backgroundJobClient.Enqueue<IOrderAutomationService>(a => a.TryAutoCreateShipmentAsync(order.Id, CancellationToken.None));
+            }
 
             return new PlaceOrderResult(true, order.OrderNumber, redirectUrl, null);
         }

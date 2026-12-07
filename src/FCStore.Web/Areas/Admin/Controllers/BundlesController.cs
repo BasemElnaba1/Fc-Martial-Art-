@@ -62,9 +62,15 @@ public sealed class BundlesController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Save(BundleFormViewModel model, CancellationToken cancellationToken)
     {
-        var slug = string.IsNullOrWhiteSpace(model.Slug)
-            ? string.Join("-", model.Name.Trim().ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries))
-            : model.Slug.Trim().ToLowerInvariant();
+        var bundleRepo = unitOfWork.Repository<ProductBundle>();
+        var baseSlug = string.Join("-", model.Name.Trim().ToLowerInvariant().Split([' ', '_', '/'], StringSplitOptions.RemoveEmptyEntries));
+        if (string.IsNullOrWhiteSpace(baseSlug)) baseSlug = "bundle";
+        var slug = baseSlug;
+        var suffix = 2;
+        while (await bundleRepo.AnyAsync(b => b.Slug == slug && b.Id != model.Id, cancellationToken))
+        {
+            slug = $"{baseSlug}-{suffix++}";
+        }
 
         var imageUrl = model.ImageUrl;
         if (model.ImageFile is { Length: > 0 })

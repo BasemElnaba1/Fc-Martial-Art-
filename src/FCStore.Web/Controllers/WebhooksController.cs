@@ -87,6 +87,7 @@ public sealed class WebhooksController(
         if (verification.IsPaid)
         {
             backgroundJobClient.Enqueue<IWhatsAppService>(w => w.SendOrderConfirmationAsync(order.Id, CancellationToken.None));
+            backgroundJobClient.Enqueue<IOrderAutomationService>(a => a.TryAutoCreateShipmentAsync(order.Id, CancellationToken.None));
         }
 
         return Ok(new { received = true, orderNumber = order.OrderNumber, status = order.PaymentStatus.ToString() });

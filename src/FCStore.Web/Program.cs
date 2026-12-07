@@ -102,6 +102,20 @@ static async Task InitializeDatabaseAndJobsAsync(WebApplication app)
             "abandoned-cart-recovery",
             job => job.ProcessAbandonedCartsAsync(CancellationToken.None),
             "*/15 * * * *");
+
+        recurringJobs.AddOrUpdate<IOrderAutomationService>(
+            "sync-bosta-tracking",
+            svc => svc.SyncActiveShipmentsAsync(CancellationToken.None),
+            "*/30 * * * *");
+
+        recurringJobs.AddOrUpdate<IOrderAutomationService>(
+            "store-housekeeping",
+            svc => svc.RunHousekeepingAsync(CancellationToken.None),
+            "0 * * * *");
+
+        // Run housekeeping once at startup so existing data is consistent immediately
+        var automation = scope.ServiceProvider.GetRequiredService<IOrderAutomationService>();
+        await automation.RunHousekeepingAsync(CancellationToken.None);
     }
     catch (Exception ex)
     {

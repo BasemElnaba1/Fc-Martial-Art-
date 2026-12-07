@@ -7,14 +7,10 @@
 
 <form asp-action="Save" method="post" enctype="multipart/form-data" class="fc-card p-6 space-y-5 max-w-3xl">
     <input type="hidden" asp-for="Id" />
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
             <label asp-for="Name" class="block text-[11px] uppercase text-fc-muted mb-1">Name *</label>
             <input asp-for="Name" class="fc-input" />
-        </div>
-        <div>
-            <label asp-for="Slug" class="block text-[11px] uppercase text-fc-muted mb-1">Slug</label>
-            <input asp-for="Slug" class="fc-input" />
         </div>
         <div>
             <label asp-for="BundlePrice" class="block text-[11px] uppercase text-fc-muted mb-1">Bundle Price (EGP) *</label>
@@ -31,15 +27,14 @@
         <textarea asp-for="Description" rows="3" class="fc-input"></textarea>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-            <label asp-for="ImageUrl" class="block text-[11px] uppercase text-fc-muted mb-1">Image URL</label>
-            <input asp-for="ImageUrl" class="fc-input" />
-        </div>
-        <div>
-            <label asp-for="ImageFile" class="block text-[11px] uppercase text-fc-muted mb-1">Or Upload Image</label>
-            <input asp-for="ImageFile" type="file" class="fc-input text-xs" />
-        </div>
+    <div>
+        <input type="hidden" asp-for="ImageUrl" />
+        <label asp-for="ImageFile" class="block text-[11px] uppercase text-fc-muted mb-1">Upload Bundle Image</label>
+        <input asp-for="ImageFile" type="file" accept=".jpg,.jpeg,.png,.webp,.svg" class="fc-input text-xs" />
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" alt="@Model.Name" class="mt-2 h-24 w-auto object-contain border border-fc-border bg-[#0A0A0A] p-1" />
+        }
     </div>
 
     <div class="space-y-2">

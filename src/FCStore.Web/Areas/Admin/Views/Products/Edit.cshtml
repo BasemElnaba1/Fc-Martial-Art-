@@ -9,14 +9,10 @@
     <input type="hidden" asp-for="Id" />
     <div asp-validation-summary="ModelOnly" class="text-xs text-red-400"></div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
             <label asp-for="Name" class="block text-[11px] uppercase text-fc-muted mb-1">Product Name *</label>
             <input asp-for="Name" class="fc-input" />
-        </div>
-        <div>
-            <label asp-for="Slug" class="block text-[11px] uppercase text-fc-muted mb-1">Slug (Auto if empty)</label>
-            <input asp-for="Slug" class="fc-input" />
         </div>
         <div>
             <label asp-for="CategoryId" class="block text-[11px] uppercase text-fc-muted mb-1">Category *</label>
@@ -64,15 +60,14 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-            <label asp-for="PromoVideoUrl" class="block text-[11px] uppercase text-fc-muted mb-1">Promo Video URL (Optional)</label>
-            <input asp-for="PromoVideoUrl" class="fc-input" />
-        </div>
-        <div>
-            <label asp-for="PromoVideoFile" class="block text-[11px] uppercase text-fc-muted mb-1">Or Upload Promo MP4</label>
-            <input asp-for="PromoVideoFile" type="file" accept=".mp4,.webm" class="fc-input text-xs" />
-        </div>
+    <div>
+        <input type="hidden" asp-for="PromoVideoUrl" />
+        <label asp-for="PromoVideoFile" class="block text-[11px] uppercase text-fc-muted mb-1">Upload Promo Video (Optional — MP4/WebM)</label>
+        <input asp-for="PromoVideoFile" type="file" accept=".mp4,.webm" class="fc-input text-xs" />
+        @if (!string.IsNullOrWhiteSpace(Model.PromoVideoUrl))
+        {
+            <p class="text-[11px] text-emerald-400 mt-1">Current video uploaded: @System.IO.Path.GetFileName(Model.PromoVideoUrl)</p>
+        }
     </div>
 
     <div class="flex gap-6 text-xs">
@@ -92,7 +87,7 @@
 
             <form asp-action="AddVariant" method="post" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 <input type="hidden" name="productId" value="@Model.Id" />
-                <input type="text" name="sku" required placeholder="SKU" class="fc-input py-2 text-xs" />
+                <input type="text" name="sku" placeholder="SKU (Auto)" class="fc-input py-2 text-xs" />
                 <input type="text" name="size" required placeholder="Size (L)" class="fc-input py-2 text-xs" />
                 <input type="text" name="color" required placeholder="Color" class="fc-input py-2 text-xs" />
                 <input type="number" name="stockQuantity" required value="10" class="fc-input py-2 text-xs" />
@@ -131,16 +126,15 @@
 
             <form asp-action="AddMedia" method="post" enctype="multipart/form-data" class="space-y-3">
                 <input type="hidden" name="productId" value="@Model.Id" />
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <input type="text" name="imageUrl" placeholder="Image URL (/images/products/...)" class="fc-input py-2 text-xs" />
-                    <input type="file" name="imageFile" accept=".jpg,.jpeg,.png,.webp,.svg" class="fc-input py-2 text-xs" />
+                <div>
+                    <input type="file" name="imageFile" required accept=".jpg,.jpeg,.png,.webp,.svg" class="fc-input py-2 text-xs" />
                 </div>
                 <div class="flex items-center justify-between text-xs">
                     <div class="flex gap-4">
                         <label class="flex items-center gap-1.5"><input type="checkbox" name="isPrimary" value="true" /> Primary</label>
                         <label class="flex items-center gap-1.5"><input type="checkbox" name="isHoverImage" value="true" /> Hover Swap</label>
                     </div>
-                    <button type="submit" class="fc-btn-primary py-2 px-4">Add Image</button>
+                    <button type="submit" class="fc-btn-primary py-2 px-4">Upload Image</button>
                 </div>
             </form>
 

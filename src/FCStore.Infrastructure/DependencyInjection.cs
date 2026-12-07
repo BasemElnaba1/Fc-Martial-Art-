@@ -88,6 +88,7 @@ public static class DependencyInjection
         services.AddScoped<IStoreSettingsService, StoreSettingsService>();
         services.AddScoped<ICartService, CartService>();
         services.AddScoped<ICheckoutService, CheckoutService>();
+        services.AddScoped<IOrderAutomationService, OrderAutomationService>();
 
         services.AddHttpClient<IShippingProviderService, BostaShippingService>();
         services.AddHttpClient<PaymobPaymentService>();

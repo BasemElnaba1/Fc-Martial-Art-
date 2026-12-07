@@ -23,13 +23,19 @@ public sealed class CategoriesController(IUnitOfWork unitOfWork) : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(string name, string? slug, string? description, string? imageUrl, int displayOrder, CancellationToken cancellationToken)
+    public async Task<IActionResult> Create(string name, string? description, string? imageUrl, int displayOrder, CancellationToken cancellationToken)
     {
-        var finalSlug = string.IsNullOrWhiteSpace(slug)
-            ? string.Join("-", name.Trim().ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries))
-            : slug.Trim().ToLowerInvariant();
+        var repo = unitOfWork.Repository<Category>();
+        var baseSlug = string.Join("-", name.Trim().ToLowerInvariant().Split([' ', '_', '/'], StringSplitOptions.RemoveEmptyEntries));
+        if (string.IsNullOrWhiteSpace(baseSlug)) baseSlug = "category";
+        var finalSlug = baseSlug;
+        var suffix = 2;
+        while (await repo.AnyAsync(c => c.Slug == finalSlug, cancellationToken))
+        {
+            finalSlug = $"{baseSlug}-{suffix++}";
+        }
 
-        await unitOfWork.Repository<Category>().AddAsync(new Category
+        await repo.AddAsync(new Category
         {
             Name = name.Trim(),
             Slug = finalSlug,

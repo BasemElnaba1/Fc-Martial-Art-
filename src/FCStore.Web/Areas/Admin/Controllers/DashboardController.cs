@@ -34,15 +34,38 @@ public sealed class DashboardController(IUnitOfWork unitOfWork) : Controller
         var openInquiries = await unitOfWork.Repository<ContactInquiry>().Query()
             .CountAsync(i => !i.IsResolved, cancellationToken);
 
+        var todayUtc = DateTime.UtcNow.Date;
+
+        var activeOrders = orders
+            .Where(o => o.Status != OrderStatus.Cancelled && o.Status != OrderStatus.Returned)
+            .ToList();
+
+        var collectedOrders = activeOrders
+            .Where(o => o.PaymentStatus is PaymentStatus.Paid or PaymentStatus.Approved)
+            .ToList();
+
+        var pendingIncomeOrders = activeOrders
+            .Where(o => o.PaymentStatus is not (PaymentStatus.Paid or PaymentStatus.Approved))
+            .ToList();
+
+        var returnedOrders = orders.Where(o => o.Status == OrderStatus.Returned).ToList();
+
         var model = new AdminDashboardViewModel
         {
-            TotalRevenue = orders.Where(o => o.Status != OrderStatus.Cancelled && o.Status != OrderStatus.Returned).Sum(o => o.TotalAmount),
+            NetIncome = collectedOrders.Sum(o => o.TotalAmount),
+            TodayIncome = activeOrders.Where(o => o.CreatedAtUtc.Date == todayUtc).Sum(o => o.TotalAmount),
+            PendingIncome = pendingIncomeOrders.Sum(o => o.TotalAmount),
+            ReturnedAmount = returnedOrders.Sum(o => o.TotalAmount),
+            ReturnedOrdersCount = returnedOrders.Count,
+            CancelledOrdersCount = orders.Count(o => o.Status == OrderStatus.Cancelled),
+            DeliveredOrdersCount = orders.Count(o => o.Status == OrderStatus.Delivered),
             TotalOrders = orders.Count,
             PendingManualPayments = orders.Count(o => o.PaymentStatus == PaymentStatus.AwaitingReview),
             LowStockVariantsCount = lowStock.Count,
             AbandonedCartsRecovered = recoveredCount,
             OpenInquiriesCount = openInquiries,
             RecentOrders = orders.Take(10).ToList(),
+            ReturnedOrders = returnedOrders.Take(6).ToList(),
             LowStockVariants = lowStock
         };
 

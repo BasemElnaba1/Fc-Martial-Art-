@@ -78,9 +78,15 @@ public sealed class ProductsController(
             return View("Edit", model);
         }
 
-        var slug = string.IsNullOrWhiteSpace(model.Slug)
-            ? Slugify(model.Name)
-            : Slugify(model.Slug);
+        var repo = unitOfWork.Repository<Product>();
+        var baseSlug = Slugify(model.Name);
+        if (string.IsNullOrWhiteSpace(baseSlug)) baseSlug = "product";
+        var slug = baseSlug;
+        var suffix = 2;
+        while (await repo.AnyAsync(p => p.Slug == slug && p.Id != model.Id, cancellationToken))
+        {
+            slug = $"{baseSlug}-{suffix++}";
+        }
 
         string? videoUrl = model.PromoVideoUrl;
         if (model.PromoVideoFile is { Length: > 0 })
@@ -89,7 +95,6 @@ public sealed class ProductsController(
             videoUrl = await fileStorageService.SaveFileAsync(stream, model.PromoVideoFile.FileName, "videos", cancellationToken);
         }
 
-        var repo = unitOfWork.Repository<Product>();
         if (model.Id == 0)
         {
             var entity = new Product
@@ -197,22 +202,61 @@ public sealed class ProductsController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AddVariant(int productId, string sku, string size, string color, string? colorHex, decimal? priceOverride, int stockQuantity, CancellationToken cancellationToken)
+    public async Task<IActionResult> AddVariant(int productId, string? sku, string size, string color, string? colorHex, decimal? priceOverride, int stockQuantity, CancellationToken cancellationToken)
     {
-        await unitOfWork.Repository<ProductVariant>().AddAsync(new ProductVariant
-        {
-            ProductId = productId,
-            Sku = sku.Trim().ToUpperInvariant(),
-            Size = size.Trim(),
-            Color = color.Trim(),
-            ColorHex = colorHex?.Trim(),
-            PriceOverride = priceOverride,
-            StockQuantity = Math.Max(0, stockQuantity),
-            IsActive = true
-        }, cancellationToken);
+        var variantRepo = unitOfWork.Repository<ProductVariant>();
+        var normalizedSize = (size ?? string.Empty).Trim();
+        var normalizedColor = (color ?? string.Empty).Trim();
 
-        await unitOfWork.SaveChangesAsync(cancellationToken);
-        TempData["AdminSuccess"] = $"Variant {sku} added.";
+        string normalizedSku;
+        if (string.IsNullOrWhiteSpace(sku))
+        {
+            var product = await unitOfWork.Repository<Product>().GetByIdAsync(productId, cancellationToken);
+            var prefix = Slugify(product?.Slug ?? $"prod-{productId}").ToUpperInvariant();
+            var sizePart = Slugify(normalizedSize).ToUpperInvariant();
+            var colorPart = Slugify(normalizedColor).ToUpperInvariant();
+            var baseSku = string.Join("-", new[] { prefix, sizePart, colorPart }.Where(s => !string.IsNullOrWhiteSpace(s)));
+            if (string.IsNullOrWhiteSpace(baseSku)) baseSku = $"FC-{productId}";
+
+            normalizedSku = baseSku;
+            var suffix = 2;
+            while (await variantRepo.AnyAsync(v => v.Sku == normalizedSku, cancellationToken))
+            {
+                normalizedSku = $"{baseSku}-{suffix++}";
+            }
+        }
+        else
+        {
+            normalizedSku = sku.Trim().ToUpperInvariant();
+            if (await variantRepo.AnyAsync(v => v.Sku == normalizedSku, cancellationToken))
+            {
+                TempData["AdminError"] = $"SKU '{normalizedSku}' already exists. Use a unique SKU (e.g. {normalizedSku}-{Slugify(normalizedSize).ToUpperInvariant()}) or leave SKU blank to auto-generate.";
+                return RedirectToAction(nameof(Edit), new { id = productId });
+            }
+        }
+
+        try
+        {
+            await variantRepo.AddAsync(new ProductVariant
+            {
+                ProductId = productId,
+                Sku = normalizedSku,
+                Size = normalizedSize,
+                Color = normalizedColor,
+                ColorHex = colorHex?.Trim(),
+                PriceOverride = priceOverride,
+                StockQuantity = Math.Max(0, stockQuantity),
+                IsActive = true
+            }, cancellationToken);
+
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+            TempData["AdminSuccess"] = $"Variant {normalizedSku} ({normalizedSize} / {normalizedColor}) added.";
+        }
+        catch (DbUpdateException)
+        {
+            TempData["AdminError"] = $"Could not add variant with SKU '{normalizedSku}'. Please make sure the SKU is unique.";
+        }
+
         return RedirectToAction(nameof(Edit), new { id = productId });
     }
 
@@ -263,20 +307,16 @@ public sealed class ProductsController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AddMedia(int productId, string? imageUrl, IFormFile? imageFile, bool isPrimary, bool isHoverImage, CancellationToken cancellationToken)
+    public async Task<IActionResult> AddMedia(int productId, IFormFile? imageFile, bool isPrimary, bool isHoverImage, CancellationToken cancellationToken)
     {
-        var finalUrl = imageUrl?.Trim();
-        if (imageFile is { Length: > 0 })
+        if (imageFile is not { Length: > 0 })
         {
-            await using var stream = imageFile.OpenReadStream();
-            finalUrl = await fileStorageService.SaveFileAsync(stream, imageFile.FileName, "products", cancellationToken);
-        }
-
-        if (string.IsNullOrWhiteSpace(finalUrl))
-        {
-            TempData["AdminError"] = "Provide an image URL or upload an image file.";
+            TempData["AdminError"] = "Please select an image file to upload.";
             return RedirectToAction(nameof(Edit), new { id = productId });
         }
+
+        await using var stream = imageFile.OpenReadStream();
+        var finalUrl = await fileStorageService.SaveFileAsync(stream, imageFile.FileName, "products", cancellationToken);
 
         var existingMedia = await unitOfWork.Repository<ProductMedia>().FindAsync(m => m.ProductId == productId, cancellationToken);
         if (isPrimary)

@@ -19,13 +19,20 @@ public sealed class AdminLoginViewModel
 
 public sealed class AdminDashboardViewModel
 {
-    public decimal TotalRevenue { get; set; }
+    public decimal NetIncome { get; set; }
+    public decimal TodayIncome { get; set; }
+    public decimal PendingIncome { get; set; }
+    public decimal ReturnedAmount { get; set; }
+    public int ReturnedOrdersCount { get; set; }
+    public int CancelledOrdersCount { get; set; }
+    public int DeliveredOrdersCount { get; set; }
     public int TotalOrders { get; set; }
     public int PendingManualPayments { get; set; }
     public int LowStockVariantsCount { get; set; }
     public int AbandonedCartsRecovered { get; set; }
     public int OpenInquiriesCount { get; set; }
     public IReadOnlyList<Order> RecentOrders { get; set; } = [];
+    public IReadOnlyList<Order> ReturnedOrders { get; set; } = [];
     public IReadOnlyList<ProductVariant> LowStockVariants { get; set; } = [];
 }
 

@@ -15,6 +15,7 @@ namespace FCStore.Web.Areas.Admin.Controllers;
 public sealed class OrdersController(
     IUnitOfWork unitOfWork,
     IShippingProviderService shippingProvider,
+    IOrderAutomationService orderAutomation,
     IBackgroundJobClient backgroundJobClient) : Controller
 {
     public async Task<IActionResult> Index(OrderStatus? status, PaymentStatus? paymentStatus, CancellationToken cancellationToken)
@@ -55,16 +56,15 @@ public sealed class OrdersController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateStatus(int id, OrderStatus status, CancellationToken cancellationToken)
     {
-        var order = await unitOfWork.Repository<Order>().GetByIdAsync(id, cancellationToken);
-        if (order is null) return NotFound();
+        var result = await orderAutomation.ApplyStatusTransitionAsync(id, status, cancellationToken);
+        if (!result.Succeeded) return NotFound();
 
-        order.Status = status;
-        if (status == OrderStatus.Shipped && !order.ShippedAtUtc.HasValue) order.ShippedAtUtc = DateTime.UtcNow;
-        if (status == OrderStatus.Delivered && !order.DeliveredAtUtc.HasValue) order.DeliveredAtUtc = DateTime.UtcNow;
+        if (status == OrderStatus.Confirmed)
+        {
+            backgroundJobClient.Enqueue<IOrderAutomationService>(a => a.TryAutoCreateShipmentAsync(id, CancellationToken.None));
+        }
 
-        unitOfWork.Repository<Order>().Update(order);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
-        TempData["AdminSuccess"] = $"Order {order.OrderNumber} updated to {status}.";
+        TempData["AdminSuccess"] = result.Message;
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -85,7 +85,8 @@ public sealed class OrdersController(
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         backgroundJobClient.Enqueue<IWhatsAppService>(w => w.SendPaymentStatusUpdateAsync(order.Id, true, null, CancellationToken.None));
-        TempData["AdminSuccess"] = $"Manual transfer approved for {order.OrderNumber}. WhatsApp update queued.";
+        backgroundJobClient.Enqueue<IOrderAutomationService>(a => a.TryAutoCreateShipmentAsync(order.Id, CancellationToken.None));
+        TempData["AdminSuccess"] = $"Manual transfer approved for {order.OrderNumber}. WhatsApp update & auto-dispatch queued.";
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -97,7 +98,6 @@ public sealed class OrdersController(
         if (order is null) return NotFound();
 
         order.PaymentStatus = PaymentStatus.Rejected;
-        order.Status = OrderStatus.Cancelled;
         order.PaymentReviewedByAdminId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         order.PaymentReviewedAtUtc = DateTime.UtcNow;
         order.PaymentRejectionReason = string.IsNullOrWhiteSpace(reason) ? "Transfer proof could not be verified." : reason.Trim();
@@ -105,8 +105,10 @@ public sealed class OrdersController(
         unitOfWork.Repository<Order>().Update(order);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
+        var transition = await orderAutomation.ApplyStatusTransitionAsync(id, OrderStatus.Cancelled, cancellationToken);
+
         backgroundJobClient.Enqueue<IWhatsAppService>(w => w.SendPaymentStatusUpdateAsync(order.Id, false, order.PaymentRejectionReason, CancellationToken.None));
-        TempData["AdminSuccess"] = $"Payment rejected for {order.OrderNumber}. Customer notified via WhatsApp.";
+        TempData["AdminSuccess"] = $"Payment rejected for {order.OrderNumber}. {(transition.StockRestored ? "Inventory restocked. " : "")}Customer notified via WhatsApp.";
         return RedirectToAction(nameof(Details), new { id });
     }
 

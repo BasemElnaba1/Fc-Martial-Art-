@@ -3,18 +3,10 @@
     ViewData["Title"] = "Categories";
 }
 
-<form asp-action="Create" method="post" class="fc-card p-6 grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
+<form asp-action="Create" method="post" class="fc-card p-6 grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
     <div>
         <label class="block text-[10px] uppercase text-fc-muted mb-1">Name *</label>
         <input type="text" name="name" required class="fc-input py-2 text-xs" />
-    </div>
-    <div>
-        <label class="block text-[10px] uppercase text-fc-muted mb-1">Slug</label>
-        <input type="text" name="slug" class="fc-input py-2 text-xs" />
-    </div>
-    <div>
-        <label class="block text-[10px] uppercase text-fc-muted mb-1">Image URL</label>
-        <input type="text" name="imageUrl" class="fc-input py-2 text-xs" />
     </div>
     <div>
         <label class="block text-[10px] uppercase text-fc-muted mb-1">Order</label>
@@ -28,7 +20,6 @@
         <thead>
             <tr class="border-b border-fc-border text-fc-muted uppercase">
                 <th class="p-4">Name</th>
-                <th class="p-4">Slug</th>
                 <th class="p-4">Products</th>
                 <th class="p-4">Status</th>
                 <th class="p-4 text-right">Actions</th>
@@ -39,7 +30,6 @@
             {
                 <tr>
                     <td class="p-4 font-bold uppercase">@c.Name</td>
-                    <td class="p-4 text-fc-muted">@c.Slug</td>
                     <td class="p-4">@c.Products.Count</td>
                     <td class="p-4">@(c.IsActive ? "Active" : "Hidden")</td>
                     <td class="p-4 text-right space-x-3">
