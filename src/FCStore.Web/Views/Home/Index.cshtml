@@ -11,17 +11,19 @@
 }
 
 <!-- Full-Bleed Editorial Video Hero -->
-<section class="relative min-h-[calc(100vh-100px)] w-full flex items-end bg-black overflow-hidden border-b border-fc-border">
-    <img src="@heroPosterUrl" alt="" aria-hidden="true"
-         class="absolute inset-0 z-0 w-full h-full object-cover object-[center_20%] pointer-events-none select-none" />
-    <video id="fc-hero-video" autoplay muted loop playsinline preload="auto" poster="@heroPosterUrl" aria-hidden="true"
-           class="absolute inset-0 z-0 w-full h-full object-cover object-[center_20%] transform-gpu will-change-transform pointer-events-none select-none motion-reduce:hidden">
-        <source src="@heroVideoUrl" type="video/mp4" />
-    </video>
-    <div class="pointer-events-none absolute inset-0 z-10 bg-gradient-to-tr from-black/80 via-black/20 to-transparent" aria-hidden="true"></div>
+<section class="relative w-full flex flex-col md:flex-row md:items-end md:min-h-[calc(100vh-100px)] bg-black overflow-hidden border-b border-fc-border">
+    <div class="relative w-full aspect-video md:aspect-auto md:absolute md:inset-0 z-0 overflow-hidden bg-black">
+        <img src="@heroPosterUrl" alt="" aria-hidden="true"
+             class="absolute inset-0 z-0 w-full h-full object-contain md:object-cover md:object-[center_20%] pointer-events-none select-none" />
+        <video id="fc-hero-video" autoplay muted loop playsinline preload="auto" poster="@heroPosterUrl" aria-hidden="true"
+               class="absolute inset-0 z-0 w-full h-full object-contain md:object-cover md:object-[center_20%] transform-gpu will-change-transform pointer-events-none select-none motion-reduce:hidden">
+            <source src="@heroVideoUrl" type="video/mp4" />
+        </video>
+        <div class="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black via-black/15 to-transparent md:bg-gradient-to-tr md:from-black/80 md:via-black/20 md:to-transparent" aria-hidden="true"></div>
+    </div>
 
-    <div class="relative z-20 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-16 md:py-24">
-        <div class="max-w-2xl space-y-5">
+    <div class="relative z-20 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12 md:py-24">
+        <div class="max-w-2xl space-y-4 md:space-y-5">
             <p class="text-xs font-semibold uppercase tracking-editorial text-fc-muted">@Model.Settings.BrandTagline</p>
             <h1 class="text-4xl sm:text-6xl md:text-7xl font-bold uppercase tracking-tight leading-none">
                 @Model.Settings.HeroHeadline
@@ -29,7 +31,7 @@
             <p class="text-sm sm:text-base text-fc-muted max-w-xl leading-relaxed">
                 @Model.Settings.HeroSubheadline
             </p>
-            <div class="pt-3 flex flex-wrap gap-4">
+            <div class="pt-2 md:pt-3 flex flex-wrap gap-3 sm:gap-4">
                 @{
                     var heroCtaIsShop = string.Equals(Model.Settings.HeroCtaUrl, "/Shop", StringComparison.OrdinalIgnoreCase)
                         || string.Equals(Model.Settings.HeroCtaUrl, "#shop-section", StringComparison.OrdinalIgnoreCase);
