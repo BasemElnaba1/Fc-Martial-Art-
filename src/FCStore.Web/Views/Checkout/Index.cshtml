@@ -105,31 +105,7 @@
                         <input type="radio" asp-for="PaymentMethod" value="@PaymentMethod.InstaPay" class="mt-1 fc-pay-radio" />
                         <div>
                             <span class="block text-xs font-bold uppercase tracking-editorial">InstaPay Transfer</span>
-                            <span class="block text-xs text-fc-muted mt-0.5">Instant transfer via IPA handle with receipt screenshot verification.</span>
-                        </div>
-                    </label>
-
-                    <label class="flex items-start gap-3 border border-fc-border p-4 cursor-pointer hover:border-fc-text transition-colors">
-                        <input type="radio" asp-for="PaymentMethod" value="@PaymentMethod.VodafoneCash" class="mt-1 fc-pay-radio" />
-                        <div>
-                            <span class="block text-xs font-bold uppercase tracking-editorial">Vodafone Cash</span>
-                            <span class="block text-xs text-fc-muted mt-0.5">Send wallet transfer and attach confirmation screenshot.</span>
-                        </div>
-                    </label>
-
-                    <label class="flex items-start gap-3 border border-fc-border p-4 cursor-pointer hover:border-fc-text transition-colors">
-                        <input type="radio" asp-for="PaymentMethod" value="@PaymentMethod.PaymobCard" class="mt-1 fc-pay-radio" />
-                        <div>
-                            <span class="block text-xs font-bold uppercase tracking-editorial">Card / Meeza via Paymob</span>
-                            <span class="block text-xs text-fc-muted mt-0.5">Visa, Mastercard, and Meeza encrypted online checkout.</span>
-                        </div>
-                    </label>
-
-                    <label class="flex items-start gap-3 border border-fc-border p-4 cursor-pointer hover:border-fc-text transition-colors">
-                        <input type="radio" asp-for="PaymentMethod" value="@PaymentMethod.KashierCard" class="mt-1 fc-pay-radio" />
-                        <div>
-                            <span class="block text-xs font-bold uppercase tracking-editorial">Card / Wallet via Kashier</span>
-                            <span class="block text-xs text-fc-muted mt-0.5">Online card &amp; mobile wallet checkout powered by Kashier.</span>
+                            <span class="block text-xs text-fc-muted mt-0.5">Instant transfer via IPA handle with receipt screenshot verification. Order is confirmed only after payment is verified.</span>
                         </div>
                     </label>
                 </div>
@@ -144,17 +120,6 @@
                                 <p class="text-xs text-fc-muted">@Model.Settings.InstaPayAccountName</p>
                             </div>
                             <button type="button" data-copy-text="@Model.Settings.InstaPayHandle" class="fc-btn-outline py-1.5 px-3">Copy</button>
-                        </div>
-                    </div>
-
-                    <div id="fc-vfcash-info" class="hidden space-y-2">
-                        <p class="text-[11px] uppercase tracking-editorial text-fc-muted">Vodafone Cash Wallet</p>
-                        <div class="flex items-center justify-between border border-fc-border p-3 bg-fc-surface">
-                            <div>
-                                <p class="text-sm font-bold">@Model.Settings.VodafoneCashNumber</p>
-                                <p class="text-xs text-fc-muted">@Model.Settings.VodafoneCashAccountName</p>
-                            </div>
-                            <button type="button" data-copy-text="@Model.Settings.VodafoneCashNumber" class="fc-btn-outline py-1.5 px-3">Copy</button>
                         </div>
                     </div>
 
@@ -380,15 +345,12 @@
 
             const manualBox = document.getElementById('fc-manual-transfer-box');
             const instaInfo = document.getElementById('fc-instapay-info');
-            const vfInfo = document.getElementById('fc-vfcash-info');
 
             function updatePaymentPanels() {
                 const checked = document.querySelector('.fc-pay-radio:checked')?.value;
                 const isInsta = checked === 'InstaPay' || checked === '2';
-                const isVf = checked === 'VodafoneCash' || checked === '3';
-                if (manualBox) manualBox.classList.toggle('hidden', !(isInsta || isVf));
+                if (manualBox) manualBox.classList.toggle('hidden', !isInsta);
                 if (instaInfo) instaInfo.classList.toggle('hidden', !isInsta);
-                if (vfInfo) vfInfo.classList.toggle('hidden', !isVf);
             }
 
             document.querySelectorAll('.fc-pay-radio').forEach(r => r.addEventListener('change', updatePaymentPanels));

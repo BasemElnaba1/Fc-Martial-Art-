@@ -8,7 +8,14 @@
 <section class="max-w-3xl mx-auto px-4 sm:px-6 py-14 md:py-20">
     <div class="fc-card p-8 md:p-10 space-y-8">
         <div class="border-b border-fc-border pb-6 space-y-2">
-            <p class="text-[11px] uppercase tracking-editorial text-emerald-400">Order Received</p>
+            @if (Model.Order.PaymentStatus == PaymentStatus.AwaitingReview)
+            {
+                <p class="text-[11px] uppercase tracking-editorial text-amber-400">Awaiting Payment Verification</p>
+            }
+            else
+            {
+                <p class="text-[11px] uppercase tracking-editorial text-emerald-400">Order Received</p>
+            }
             <h1 class="text-3xl font-bold uppercase tracking-tight">Thank You, @Model.Order.CustomerFullName</h1>
             <p class="text-xs uppercase tracking-editorial text-fc-muted">
                 Order Reference: <span class="text-fc-text font-bold">@Model.Order.OrderNumber</span>
@@ -18,7 +25,7 @@
         @if (Model.Order.PaymentStatus == PaymentStatus.AwaitingReview)
         {
             <div class="border border-amber-500/40 bg-amber-950/20 p-4 text-xs leading-relaxed text-amber-200">
-                Your @Model.Order.PaymentMethod transfer screenshot is currently <strong>Awaiting Verification</strong>. Once approved by our team, you will receive an instant WhatsApp confirmation.
+                Your @Model.Order.PaymentMethod transfer screenshot is currently <strong>Awaiting Verification</strong>. Your order is <strong>not confirmed yet</strong> until our team verifies your payment. Once confirmed, you will receive an instant WhatsApp update.
             </div>
         }
 

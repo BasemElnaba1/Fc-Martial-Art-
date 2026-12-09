@@ -89,6 +89,16 @@
 
         <div class="fc-card p-6 space-y-4">
             <h2 class="text-xs font-bold uppercase tracking-editorial border-b border-fc-border pb-3">Order Fulfillment &amp; Bosta</h2>
+            @{
+                var isUnverifiedInstaPay = Model.PaymentMethod == PaymentMethod.InstaPay
+                    && Model.PaymentStatus is not (PaymentStatus.Approved or PaymentStatus.Paid);
+            }
+            @if (isUnverifiedInstaPay)
+            {
+                <div class="border border-amber-500/40 bg-amber-950/20 px-3 py-2.5 text-xs text-amber-200 leading-relaxed">
+                    InstaPay payment has not been verified yet. Approve the transfer screenshot above before confirming or shipping this order.
+                </div>
+            }
             <form asp-action="UpdateStatus" method="post" class="flex gap-2">
                 <input type="hidden" name="id" value="@Model.Id" />
                 <select name="status" class="fc-input py-2 text-xs">
@@ -107,7 +117,7 @@
 
                 <form asp-action="CreateBostaShipment" method="post">
                     <input type="hidden" name="id" value="@Model.Id" />
-                    <button type="submit" class="fc-btn-primary w-full">Create Bosta Shipment</button>
+                    <button type="submit" class="fc-btn-primary w-full disabled:opacity-40 disabled:cursor-not-allowed" @(isUnverifiedInstaPay ? "disabled" : null)>Create Bosta Shipment</button>
                 </form>
 
                 @if (!string.IsNullOrWhiteSpace(Model.TrackingNumber))

@@ -15,6 +15,7 @@ namespace FCStore.Infrastructure.Services;
 public sealed class WhatsAppService(
     HttpClient httpClient,
     IUnitOfWork unitOfWork,
+    IStoreSettingsService settingsService,
     IOptions<WhatsAppOptions> options,
     ILogger<WhatsAppService> logger) : IWhatsAppService
 {
@@ -151,6 +152,48 @@ public sealed class WhatsAppService(
         };
 
         return await DispatchAsync(phone, WhatsAppMessageType.PaymentApproved, _options.PaymentStatusTemplate, payload, orderId, null, cancellationToken);
+    }
+
+    public async Task<bool> SendAdminOrderAlertAsync(int orderId, CancellationToken cancellationToken = default)
+    {
+        var order = await unitOfWork.Repository<Order>().Query()
+            .AsNoTracking()
+            .Include(o => o.Governorate)
+            .Include(o => o.Items)
+            .FirstOrDefaultAsync(o => o.Id == orderId, cancellationToken);
+
+        if (order is null)
+        {
+            return false;
+        }
+
+        var settings = await settingsService.GetAsync(cancellationToken);
+        if (string.IsNullOrWhiteSpace(settings.WhatsAppSupportNumber))
+        {
+            logger.LogWarning("Admin WhatsApp alert skipped for {OrderNumber}: WhatsAppSupportNumber is not configured.", order.OrderNumber);
+            return false;
+        }
+
+        var adminPhone = NormalizeEgyptPhone(settings.WhatsAppSupportNumber);
+        var itemsText = string.Join(", ", order.Items.Select(i => $"{i.Quantity}x {i.ProductNameSnapshot} ({i.VariantSummarySnapshot})"));
+        var message =
+            $"New Order: {order.OrderNumber}\n" +
+            $"Customer: {order.CustomerFullName} ({order.CustomerPhone})\n" +
+            $"Address: {order.Governorate?.NameEn}, {order.CityOrArea}, {order.StreetAddress}\n" +
+            $"Payment: {order.PaymentMethod} ({order.PaymentStatus})\n" +
+            $"Order Status: {order.Status}\n" +
+            $"Items: {itemsText}\n" +
+            $"Total: {order.TotalAmount:N2} EGP";
+
+        var payload = new
+        {
+            messaging_product = "whatsapp",
+            to = adminPhone,
+            type = "text",
+            text = new { preview_url = false, body = message }
+        };
+
+        return await DispatchAsync(adminPhone, WhatsAppMessageType.AdminOrderAlert, "admin_order_alert", payload, orderId, null, cancellationToken);
     }
 
     private async Task<bool> DispatchAsync(

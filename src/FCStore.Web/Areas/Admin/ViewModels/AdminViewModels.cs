@@ -133,6 +133,15 @@ public sealed class StoreSettingViewModel
     public string InstagramUrl { get; set; } = string.Empty;
     public string TikTokUrl { get; set; } = string.Empty;
 
+    public string FooterDescription { get; set; } = string.Empty;
+    public string FooterCatalogHeading { get; set; } = string.Empty;
+    public string FooterCatalogLinks { get; set; } = string.Empty;
+    public string FooterClientCareHeading { get; set; } = string.Empty;
+    public string FooterClientCareLinks { get; set; } = string.Empty;
+    public string FooterConnectHeading { get; set; } = string.Empty;
+    public string FooterPaymentBadges { get; set; } = string.Empty;
+    public string FooterCopyrightText { get; set; } = string.Empty;
+
     public bool EnableAbandonedCartRecovery { get; set; }
     public int AbandonedCartDelayMinutes { get; set; }
     public decimal AbandonedCartDiscountPercent { get; set; }

@@ -163,33 +163,68 @@
                 <img src="~/images/fc-logo.png" alt="@settings.StoreName" class="h-12 w-auto mix-blend-screen" />
                 <p class="text-xs uppercase tracking-editorial text-fc-muted">@settings.BrandTagline</p>
                 <p class="text-xs text-fc-muted leading-relaxed">
-                    Heavyweight Egyptian cotton cuts crafted for the streets of Cairo & Alexandria. Nationwide Bosta courier delivery across all 27 Governorates.
+                    @(string.IsNullOrWhiteSpace(settings.FooterDescription)
+                        ? "Heavyweight Egyptian cotton cuts crafted for the streets of Cairo & Alexandria. Nationwide Bosta courier delivery across all 27 Governorates."
+                        : settings.FooterDescription)
                 </p>
             </div>
+            @{
+                static List<(string Label, string Url)> ParseFooterLinks(string? raw, List<(string Label, string Url)> fallback)
+                {
+                    if (string.IsNullOrWhiteSpace(raw)) return fallback;
+                    var list = new List<(string, string)>();
+                    foreach (var line in raw.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                    {
+                        var parts = line.Split('|', 2, StringSplitOptions.TrimEntries);
+                        if (parts.Length == 2 && !string.IsNullOrWhiteSpace(parts[0]) && !string.IsNullOrWhiteSpace(parts[1]))
+                        {
+                            list.Add((parts[0], parts[1]));
+                        }
+                    }
+                    return list.Count > 0 ? list : fallback;
+                }
+
+                var catalogLinks = ParseFooterLinks(settings.FooterCatalogLinks, [
+                    ("Shop All Drops", "/Shop"),
+                    ("Curated Bundles", "/Shop/Bundles"),
+                    ("Heavyweight Hoodies", "/Shop?category=hoodies"),
+                    ("Oversized Tees", "/Shop?category=oversized-tees"),
+                    ("Parachute Cargos", "/Shop?category=cargos")
+                ]);
+
+                var clientCareLinks = ParseFooterLinks(settings.FooterClientCareLinks, [
+                    ("About Us", "/Pages/About"),
+                    ("Contact Us", "/Pages/Contact"),
+                    ("FAQ", "/Pages/Faq"),
+                    ("Shipping & Returns", "/Pages/ShippingReturns"),
+                    ("Terms & Conditions", "/Pages/Terms"),
+                    ("Account / Login", "/Account/Login"),
+                    ("Admin Portal", "/Admin")
+                ]);
+
+                var paymentBadges = (string.IsNullOrWhiteSpace(settings.FooterPaymentBadges) ? "COD, InstaPay" : settings.FooterPaymentBadges)
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            }
             <div>
-                <h3 class="text-xs font-bold uppercase tracking-editorial mb-4">Catalog</h3>
+                <h3 class="text-xs font-bold uppercase tracking-editorial mb-4">@(string.IsNullOrWhiteSpace(settings.FooterCatalogHeading) ? "Catalog" : settings.FooterCatalogHeading)</h3>
                 <ul class="space-y-2.5 text-xs text-fc-muted uppercase tracking-wider">
-                    <li><a asp-controller="Shop" asp-action="Index" class="hover:text-fc-text transition-colors">Shop All Drops</a></li>
-                    <li><a asp-controller="Shop" asp-action="Bundles" class="hover:text-fc-text transition-colors">Curated Bundles</a></li>
-                    <li><a asp-controller="Shop" asp-action="Index" asp-route-category="hoodies" class="hover:text-fc-text transition-colors">Heavyweight Hoodies</a></li>
-                    <li><a asp-controller="Shop" asp-action="Index" asp-route-category="oversized-tees" class="hover:text-fc-text transition-colors">Oversized Tees</a></li>
-                    <li><a asp-controller="Shop" asp-action="Index" asp-route-category="cargos" class="hover:text-fc-text transition-colors">Parachute Cargos</a></li>
+                    @foreach (var link in catalogLinks)
+                    {
+                        <li><a href="@link.Url" class="hover:text-fc-text transition-colors">@link.Label</a></li>
+                    }
                 </ul>
             </div>
             <div>
-                <h3 class="text-xs font-bold uppercase tracking-editorial mb-4">Client Care</h3>
+                <h3 class="text-xs font-bold uppercase tracking-editorial mb-4">@(string.IsNullOrWhiteSpace(settings.FooterClientCareHeading) ? "Client Care" : settings.FooterClientCareHeading)</h3>
                 <ul class="space-y-2.5 text-xs text-fc-muted uppercase tracking-wider">
-                    <li><a asp-controller="Pages" asp-action="About" class="hover:text-fc-text transition-colors">About Us</a></li>
-                    <li><a asp-controller="Pages" asp-action="Contact" class="hover:text-fc-text transition-colors">Contact Us</a></li>
-                    <li><a asp-controller="Pages" asp-action="Faq" class="hover:text-fc-text transition-colors">FAQ</a></li>
-                    <li><a asp-controller="Pages" asp-action="ShippingReturns" class="hover:text-fc-text transition-colors">Shipping & Returns</a></li>
-                    <li><a asp-controller="Pages" asp-action="Terms" class="hover:text-fc-text transition-colors">Terms & Conditions</a></li>
-                    <li><a asp-controller="Account" asp-action="Login" class="hover:text-fc-text transition-colors">Account / Login</a></li>
-                    <li><a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="hover:text-fc-text transition-colors">Admin Portal</a></li>
+                    @foreach (var link in clientCareLinks)
+                    {
+                        <li><a href="@link.Url" class="hover:text-fc-text transition-colors">@link.Label</a></li>
+                    }
                 </ul>
             </div>
             <div class="space-y-4">
-                <h3 class="text-xs font-bold uppercase tracking-editorial">Connect & Pay</h3>
+                <h3 class="text-xs font-bold uppercase tracking-editorial">@(string.IsNullOrWhiteSpace(settings.FooterConnectHeading) ? "Connect & Pay" : settings.FooterConnectHeading)</h3>
                 <p class="text-xs text-fc-muted">@settings.SupportEmail</p>
                 <div class="flex gap-4 text-xs uppercase tracking-editorial">
                     @if (!string.IsNullOrWhiteSpace(settings.InstagramUrl))
@@ -202,16 +237,15 @@
                     }
                 </div>
                 <div class="pt-2 flex flex-wrap gap-1.5 text-[10px] uppercase tracking-wider text-fc-muted">
-                    <span class="border border-fc-border px-2 py-1">COD</span>
-                    <span class="border border-fc-border px-2 py-1">InstaPay</span>
-                    <span class="border border-fc-border px-2 py-1">Vodafone Cash</span>
-                    <span class="border border-fc-border px-2 py-1">Paymob</span>
-                    <span class="border border-fc-border px-2 py-1">Kashier</span>
+                    @foreach (var badge in paymentBadges)
+                    {
+                        <span class="border border-fc-border px-2 py-1">@badge</span>
+                    }
                 </div>
             </div>
         </div>
         <div class="border-t border-fc-border py-5 px-4 text-center text-[11px] uppercase tracking-editorial text-fc-muted">
-            &copy; @DateTime.UtcNow.Year @settings.StoreName EGYPT. ALL RIGHTS RESERVED.
+            &copy; @DateTime.UtcNow.Year @settings.StoreName @(string.IsNullOrWhiteSpace(settings.FooterCopyrightText) ? "EGYPT. ALL RIGHTS RESERVED." : settings.FooterCopyrightText)
         </div>
     </footer>
 

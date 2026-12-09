@@ -39,6 +39,20 @@ public sealed class SettingsController(
             SupportEmail = s.SupportEmail,
             InstagramUrl = s.InstagramUrl,
             TikTokUrl = s.TikTokUrl,
+            FooterDescription = string.IsNullOrWhiteSpace(s.FooterDescription)
+                ? "Heavyweight Egyptian cotton cuts crafted for the streets of Cairo & Alexandria. Nationwide Bosta courier delivery across all 27 Governorates."
+                : s.FooterDescription,
+            FooterCatalogHeading = string.IsNullOrWhiteSpace(s.FooterCatalogHeading) ? "Catalog" : s.FooterCatalogHeading,
+            FooterCatalogLinks = string.IsNullOrWhiteSpace(s.FooterCatalogLinks)
+                ? "Shop All Drops|/Shop\nCurated Bundles|/Shop/Bundles\nHeavyweight Hoodies|/Shop?category=hoodies\nOversized Tees|/Shop?category=oversized-tees\nParachute Cargos|/Shop?category=cargos"
+                : s.FooterCatalogLinks,
+            FooterClientCareHeading = string.IsNullOrWhiteSpace(s.FooterClientCareHeading) ? "Client Care" : s.FooterClientCareHeading,
+            FooterClientCareLinks = string.IsNullOrWhiteSpace(s.FooterClientCareLinks)
+                ? "About Us|/Pages/About\nContact Us|/Pages/Contact\nFAQ|/Pages/Faq\nShipping & Returns|/Pages/ShippingReturns\nTerms & Conditions|/Pages/Terms\nAccount / Login|/Account/Login\nAdmin Portal|/Admin"
+                : s.FooterClientCareLinks,
+            FooterConnectHeading = string.IsNullOrWhiteSpace(s.FooterConnectHeading) ? "Connect & Pay" : s.FooterConnectHeading,
+            FooterPaymentBadges = string.IsNullOrWhiteSpace(s.FooterPaymentBadges) ? "COD, InstaPay" : s.FooterPaymentBadges,
+            FooterCopyrightText = string.IsNullOrWhiteSpace(s.FooterCopyrightText) ? "EGYPT. ALL RIGHTS RESERVED." : s.FooterCopyrightText,
             EnableAbandonedCartRecovery = s.EnableAbandonedCartRecovery,
             AbandonedCartDelayMinutes = s.AbandonedCartDelayMinutes,
             AbandonedCartDiscountPercent = s.AbandonedCartDiscountPercent,
@@ -87,6 +101,14 @@ public sealed class SettingsController(
         setting.SupportEmail = model.SupportEmail.Trim();
         setting.InstagramUrl = model.InstagramUrl.Trim();
         setting.TikTokUrl = model.TikTokUrl.Trim();
+        setting.FooterDescription = model.FooterDescription.Trim();
+        setting.FooterCatalogHeading = model.FooterCatalogHeading.Trim();
+        setting.FooterCatalogLinks = model.FooterCatalogLinks.Trim();
+        setting.FooterClientCareHeading = model.FooterClientCareHeading.Trim();
+        setting.FooterClientCareLinks = model.FooterClientCareLinks.Trim();
+        setting.FooterConnectHeading = model.FooterConnectHeading.Trim();
+        setting.FooterPaymentBadges = model.FooterPaymentBadges.Trim();
+        setting.FooterCopyrightText = model.FooterCopyrightText.Trim();
         setting.EnableAbandonedCartRecovery = model.EnableAbandonedCartRecovery;
         setting.AbandonedCartDelayMinutes = model.AbandonedCartDelayMinutes;
         setting.AbandonedCartDiscountPercent = model.AbandonedCartDiscountPercent;

@@ -47,10 +47,15 @@ public sealed class CheckoutService(
             return new PlaceOrderResult(false, null, null, "Please select a valid delivery governorate.");
         }
 
-        var isManualTransfer = request.PaymentMethod is PaymentMethod.InstaPay or PaymentMethod.VodafoneCash;
+        if (request.PaymentMethod is not (PaymentMethod.CashOnDelivery or PaymentMethod.InstaPay))
+        {
+            return new PlaceOrderResult(false, null, null, "Selected payment method is not available. Please choose Cash on Delivery or InstaPay.");
+        }
+
+        var isManualTransfer = request.PaymentMethod == PaymentMethod.InstaPay;
         if (isManualTransfer && (request.TransferProofStream is null || string.IsNullOrWhiteSpace(request.TransferProofFileName)))
         {
-            return new PlaceOrderResult(false, null, null, "Please upload a screenshot of your InstaPay / Vodafone Cash transfer confirmation.");
+            return new PlaceOrderResult(false, null, null, "Please upload a screenshot of your InstaPay transfer confirmation.");
         }
 
         var settings = await settingsService.GetAsync(cancellationToken);
@@ -180,11 +185,9 @@ public sealed class CheckoutService(
                 orderNumber = $"FC-{DateTime.UtcNow:yyyyMMdd}-{Random.Shared.Next(1000, 9999)}";
             }
 
-            var initialPaymentStatus = request.PaymentMethod switch
-            {
-                PaymentMethod.InstaPay or PaymentMethod.VodafoneCash => PaymentStatus.AwaitingReview,
-                _ => PaymentStatus.Pending
-            };
+            var initialPaymentStatus = request.PaymentMethod == PaymentMethod.InstaPay
+                ? PaymentStatus.AwaitingReview
+                : PaymentStatus.Pending;
 
             var initialOrderStatus = request.PaymentMethod == PaymentMethod.CashOnDelivery
                 ? OrderStatus.Confirmed
@@ -261,6 +264,7 @@ public sealed class CheckoutService(
             await unitOfWork.CommitTransactionAsync(cancellationToken);
 
             backgroundJobClient.Enqueue<IWhatsAppService>(w => w.SendOrderConfirmationAsync(order.Id, CancellationToken.None));
+            backgroundJobClient.Enqueue<IWhatsAppService>(w => w.SendAdminOrderAlertAsync(order.Id, CancellationToken.None));
             backgroundJobClient.Enqueue<IOrderAutomationService>(a => a.RunHousekeepingAsync(CancellationToken.None));
             if (order.Status == OrderStatus.Confirmed)
             {

@@ -68,7 +68,7 @@
     </div>
 
     <div class="fc-card p-6 space-y-4">
-        <h2 class="text-xs font-bold uppercase tracking-editorial border-b border-fc-border pb-3">Egyptian Manual Payment Accounts</h2>
+        <h2 class="text-xs font-bold uppercase tracking-editorial border-b border-fc-border pb-3">InstaPay Payment Account</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
                 <label asp-for="InstaPayHandle" class="block text-[11px] uppercase text-fc-muted mb-1">InstaPay Handle</label>
@@ -78,17 +78,11 @@
                 <label asp-for="InstaPayAccountName" class="block text-[11px] uppercase text-fc-muted mb-1">InstaPay Account Name</label>
                 <input asp-for="InstaPayAccountName" class="fc-input" />
             </div>
-            <div>
-                <label asp-for="VodafoneCashNumber" class="block text-[11px] uppercase text-fc-muted mb-1">Vodafone Cash Number</label>
-                <input asp-for="VodafoneCashNumber" class="fc-input" />
-            </div>
-            <div>
-                <label asp-for="VodafoneCashAccountName" class="block text-[11px] uppercase text-fc-muted mb-1">Vodafone Cash Name</label>
-                <input asp-for="VodafoneCashAccountName" class="fc-input" />
-            </div>
         </div>
+        <input type="hidden" asp-for="VodafoneCashNumber" />
+        <input type="hidden" asp-for="VodafoneCashAccountName" />
         <div>
-            <label asp-for="ManualPaymentInstructions" class="block text-[11px] uppercase text-fc-muted mb-1">Checkout Instructions</label>
+            <label asp-for="ManualPaymentInstructions" class="block text-[11px] uppercase text-fc-muted mb-1">InstaPay Checkout Instructions</label>
             <textarea asp-for="ManualPaymentInstructions" rows="2" class="fc-input"></textarea>
         </div>
     </div>
@@ -124,6 +118,42 @@
         <label class="flex items-center gap-2 text-xs">
             <input asp-for="EnableAbandonedCartRecovery" type="checkbox" /> Enable Automated Hangfire WhatsApp Cart Recovery
         </label>
+    </div>
+
+    <div class="fc-card p-6 space-y-4">
+        <h2 class="text-xs font-bold uppercase tracking-editorial border-b border-fc-border pb-3">Footer Content</h2>
+        <div>
+            <label asp-for="FooterDescription" class="block text-[11px] uppercase text-fc-muted mb-1">Brand Description (Left Column)</label>
+            <textarea asp-for="FooterDescription" rows="2" class="fc-input"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-2">
+                <label asp-for="FooterCatalogHeading" class="block text-[11px] uppercase text-fc-muted">Catalog Column Heading</label>
+                <input asp-for="FooterCatalogHeading" class="fc-input" />
+                <label asp-for="FooterCatalogLinks" class="block text-[11px] uppercase text-fc-muted pt-1">Catalog Links (one per line: Label|/url)</label>
+                <textarea asp-for="FooterCatalogLinks" rows="5" class="fc-input font-mono text-xs"></textarea>
+            </div>
+            <div class="space-y-2">
+                <label asp-for="FooterClientCareHeading" class="block text-[11px] uppercase text-fc-muted">Client Care Column Heading</label>
+                <input asp-for="FooterClientCareHeading" class="fc-input" />
+                <label asp-for="FooterClientCareLinks" class="block text-[11px] uppercase text-fc-muted pt-1">Client Care Links (one per line: Label|/url)</label>
+                <textarea asp-for="FooterClientCareLinks" rows="5" class="fc-input font-mono text-xs"></textarea>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+                <label asp-for="FooterConnectHeading" class="block text-[11px] uppercase text-fc-muted mb-1">Connect Column Heading</label>
+                <input asp-for="FooterConnectHeading" class="fc-input" />
+            </div>
+            <div>
+                <label asp-for="FooterPaymentBadges" class="block text-[11px] uppercase text-fc-muted mb-1">Payment Badges (comma-separated)</label>
+                <input asp-for="FooterPaymentBadges" class="fc-input" placeholder="COD, InstaPay" />
+            </div>
+            <div>
+                <label asp-for="FooterCopyrightText" class="block text-[11px] uppercase text-fc-muted mb-1">Copyright Suffix</label>
+                <input asp-for="FooterCopyrightText" class="fc-input" placeholder="EGYPT. ALL RIGHTS RESERVED." />
+            </div>
+        </div>
     </div>
 
     <button type="submit" class="fc-btn-primary">Save Settings</button>

@@ -32,6 +32,19 @@ public sealed class OrderAutomationService(
         }
 
         var oldStatus = order.Status;
+        var isUnverifiedInstaPay = order.PaymentMethod == PaymentMethod.InstaPay
+            && order.PaymentStatus is not (PaymentStatus.Approved or PaymentStatus.Paid);
+
+        if (isUnverifiedInstaPay
+            && newStatus is OrderStatus.Confirmed or OrderStatus.Processing or OrderStatus.Shipped or OrderStatus.OutForDelivery or OrderStatus.Delivered)
+        {
+            return new OrderTransitionResult(
+                false,
+                false,
+                false,
+                $"Cannot mark InstaPay order {order.OrderNumber} as {newStatus} until the transfer payment is verified and approved.");
+        }
+
         var wasRestockedState = oldStatus is OrderStatus.Cancelled or OrderStatus.Returned;
         var isNowRestockedState = newStatus is OrderStatus.Cancelled or OrderStatus.Returned;
 
@@ -91,6 +104,7 @@ public sealed class OrderAutomationService(
 
         if (order is null
             || order.Status != OrderStatus.Confirmed
+            || (order.PaymentMethod == PaymentMethod.InstaPay && order.PaymentStatus is not (PaymentStatus.Approved or PaymentStatus.Paid))
             || !string.IsNullOrWhiteSpace(order.TrackingNumber))
         {
             return;

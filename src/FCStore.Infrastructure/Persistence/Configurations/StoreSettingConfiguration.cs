@@ -32,5 +32,13 @@ public sealed class StoreSettingConfiguration : IEntityTypeConfiguration<StoreSe
         builder.Property(x => x.SupportEmail).HasMaxLength(200);
         builder.Property(x => x.InstagramUrl).HasMaxLength(300);
         builder.Property(x => x.TikTokUrl).HasMaxLength(300);
+        builder.Property(x => x.FooterDescription).HasMaxLength(600);
+        builder.Property(x => x.FooterCatalogHeading).HasMaxLength(80);
+        builder.Property(x => x.FooterCatalogLinks).HasMaxLength(2000);
+        builder.Property(x => x.FooterClientCareHeading).HasMaxLength(80);
+        builder.Property(x => x.FooterClientCareLinks).HasMaxLength(2000);
+        builder.Property(x => x.FooterConnectHeading).HasMaxLength(80);
+        builder.Property(x => x.FooterPaymentBadges).HasMaxLength(300);
+        builder.Property(x => x.FooterCopyrightText).HasMaxLength(200);
     }
 }

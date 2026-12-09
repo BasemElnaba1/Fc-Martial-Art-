@@ -124,12 +124,17 @@ public sealed class CheckoutController(
             }
         }
 
-        var isManualTransfer = model.PaymentMethod is PaymentMethod.InstaPay or PaymentMethod.VodafoneCash;
+        if (model.PaymentMethod is not (PaymentMethod.CashOnDelivery or PaymentMethod.InstaPay))
+        {
+            ModelState.AddModelError(nameof(model.PaymentMethod), "Please select Cash on Delivery or InstaPay.");
+        }
+
+        var isManualTransfer = model.PaymentMethod == PaymentMethod.InstaPay;
         if (isManualTransfer)
         {
             if (model.TransferProofFile is null || model.TransferProofFile.Length == 0)
             {
-                ModelState.AddModelError(nameof(model.TransferProofFile), "Please upload a screenshot of your transfer receipt.");
+                ModelState.AddModelError(nameof(model.TransferProofFile), "Please upload a screenshot of your InstaPay transfer receipt.");
             }
             else
             {

@@ -57,7 +57,12 @@ public sealed class OrdersController(
     public async Task<IActionResult> UpdateStatus(int id, OrderStatus status, CancellationToken cancellationToken)
     {
         var result = await orderAutomation.ApplyStatusTransitionAsync(id, status, cancellationToken);
-        if (!result.Succeeded) return NotFound();
+        if (!result.Succeeded)
+        {
+            if (result.Message == "Order not found.") return NotFound();
+            TempData["AdminError"] = result.Message;
+            return RedirectToAction(nameof(Details), new { id });
+        }
 
         if (status == OrderStatus.Confirmed)
         {
@@ -97,6 +102,13 @@ public sealed class OrdersController(
         var order = await unitOfWork.Repository<Order>().GetByIdAsync(id, cancellationToken);
         if (order is null) return NotFound();
 
+        if (order.PaymentMethod == PaymentMethod.InstaPay
+            && order.PaymentStatus is not (PaymentStatus.Approved or PaymentStatus.Paid))
+        {
+            TempData["AdminError"] = "Cannot create a Bosta shipment for an InstaPay order until the transfer payment is verified and approved.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
         order.PaymentStatus = PaymentStatus.Rejected;
         order.PaymentReviewedByAdminId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         order.PaymentReviewedAtUtc = DateTime.UtcNow;
@@ -122,6 +134,13 @@ public sealed class OrdersController(
             .FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
 
         if (order is null) return NotFound();
+
+        if (order.PaymentMethod == PaymentMethod.InstaPay
+            && order.PaymentStatus is not (PaymentStatus.Approved or PaymentStatus.Paid))
+        {
+            TempData["AdminError"] = "Cannot create a Bosta shipment for an InstaPay order until the transfer payment is verified and approved.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
 
         var codAmount = order.PaymentMethod == PaymentMethod.CashOnDelivery ? order.TotalAmount : 0m;
         var result = await shippingProvider.CreateShipmentAsync(new CreateShipmentRequest(
@@ -169,6 +188,13 @@ public sealed class OrdersController(
     {
         var order = await unitOfWork.Repository<Order>().GetByIdAsync(id, cancellationToken);
         if (order is null) return NotFound();
+
+        if (order.PaymentMethod == PaymentMethod.InstaPay
+            && order.PaymentStatus is not (PaymentStatus.Approved or PaymentStatus.Paid))
+        {
+            TempData["AdminError"] = "Cannot create a Bosta shipment for an InstaPay order until the transfer payment is verified and approved.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
 
         if (string.IsNullOrWhiteSpace(order.TrackingNumber))
         {

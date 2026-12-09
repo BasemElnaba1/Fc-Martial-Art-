@@ -912,6 +912,46 @@ namespace FCStore.Infrastructure.Persistence.Migrations
                     b.Property<bool>("EnableAbandonedCartRecovery")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("FooterCatalogHeading")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FooterCatalogLinks")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FooterClientCareHeading")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FooterClientCareLinks")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FooterConnectHeading")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FooterCopyrightText")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FooterDescription")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FooterPaymentBadges")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
                     b.Property<decimal>("FreeShippingThreshold")
                         .HasPrecision(18, 2)
                         .HasColumnType("TEXT");
